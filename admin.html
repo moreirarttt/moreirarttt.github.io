@@ -6,9 +6,9 @@
   <title>Moreirart — Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
       --white:    #ffffff;
       --gray-50:  #f9fafb;
@@ -19,8 +19,9 @@
       --gray-700: #374151;
       --gray-900: #111827;
       --red:      #dc2626;
+      --green:    #16a34a;
+      --blue:     #2563eb;
     }
-
     body { font-family: 'Poppins', sans-serif; background: var(--gray-50); color: var(--gray-900); min-height: 100vh; }
 
     /* ── LOGIN ── */
@@ -28,44 +29,64 @@
     .login-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 14px; padding: 2.5rem 2rem; width: 100%; max-width: 340px; text-align: center; }
     .login-card h1 { font-size: 1.4rem; font-weight: 300; margin-bottom: 0.2rem; }
     .login-card p  { font-size: 0.75rem; color: var(--gray-400); margin-bottom: 1.75rem; }
+    .field { margin-bottom: 0.75rem; text-align: left; }
+    .field label { font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-500); display: block; margin-bottom: 0.35rem; }
+    .field input { width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--gray-200); border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 0.85rem; color: var(--gray-900); background: var(--gray-50); outline: none; transition: border-color 0.15s; }
+    .field input:focus { border-color: var(--gray-700); background: var(--white); }
     .login-error { color: var(--red); font-size: 0.72rem; margin-top: 0.6rem; display: none; }
+
+    /* ── BUTTONS ── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.65rem 1.25rem; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 0.8rem; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; }
+    .btn-primary { background: var(--gray-900); color: white; width: 100%; padding: 0.75rem; }
+    .btn-primary:hover { background: var(--gray-700); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sm { padding: 0.45rem 0.9rem; font-size: 0.75rem; width: auto; }
+    .btn-ghost { background: transparent; border: 1px solid var(--gray-200); color: var(--gray-700); }
+    .btn-ghost:hover { border-color: var(--gray-700); }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: var(--green); color: white; }
+    .btn-success:hover { background: #15803d; }
 
     /* ── APP ── */
     #app { display: none; }
     .app-header { position: fixed; top: 0; width: 100%; background: var(--white); border-bottom: 1px solid var(--gray-200); z-index: 50; padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
     .app-brand { font-size: 0.875rem; font-weight: 500; }
     .app-brand span { font-weight: 300; color: var(--gray-400); }
-    .app-body { max-width: 700px; margin: 0 auto; padding: 5rem 1.5rem 4rem; }
+
+    /* ── TABS ── */
+    .app-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--gray-200); margin: 4rem 0 0; padding: 0 1.5rem; background: var(--white); position: sticky; top: 56px; z-index: 40; }
+    .app-tab { font-size: 0.75rem; font-weight: 500; padding: 0.85rem 1.25rem; cursor: pointer; border: none; background: none; font-family: 'Poppins', sans-serif; color: var(--gray-400); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s, border-color 0.15s; }
+    .app-tab.active { color: var(--gray-900); border-bottom-color: var(--gray-900); }
+
+    .app-body { max-width: 700px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .section-label { font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray-400); margin-bottom: 0.9rem; }
     .card { background: var(--white); border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.35rem 1.25rem; margin-bottom: 1.75rem; }
 
-    /* month nav */
+    /* ── AVAILABILITY ── */
     .month-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.1rem; }
     .month-nav-label { font-size: 1rem; font-weight: 300; letter-spacing: -0.01em; }
     .icon-btn { width: 34px; height: 34px; border: 1px solid var(--gray-200); border-radius: 8px; background: var(--white); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--gray-700); transition: border-color 0.15s; }
     .icon-btn:hover { border-color: var(--gray-700); }
     .icon-btn:disabled { opacity: 0.25; cursor: not-allowed; pointer-events: none; }
 
-    /* slots */
     .slots-hint { font-size: 0.68rem; color: var(--gray-400); text-align: center; margin-bottom: 1rem; }
     .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
     @media (max-width: 460px) { .slots-grid { grid-template-columns: repeat(3, 1fr); } }
-
     .slot { background: var(--white); border: 1px solid var(--gray-200); border-radius: 10px; padding: 0.9rem 0.4rem; text-align: center; cursor: pointer; transition: all 0.16s; user-select: none; position: relative; }
     .slot:hover { border-color: var(--gray-700); transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
     .slot.filled { border-color: var(--gray-900); background: var(--gray-900); }
     .slot.filled:hover { background: var(--gray-700); }
-
     .slot-day   { font-size: 1.4rem; font-weight: 300; line-height: 1; color: var(--gray-200); }
     .slot-month { font-size: 0.58rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gray-200); margin-top: 0.18rem; }
-    .slot-plus  { font-size: 0.62rem; color: var(--gray-300); margin-top: 0.15rem; }
-    .slot.filled .slot-day   { color: var(--white); }
+    .slot.filled .slot-day, .slot.filled .slot-month { color: var(--white); }
     .slot.filled .slot-month { color: rgba(255,255,255,0.5); }
     .slot-edit { position: absolute; top: 0.35rem; right: 0.35rem; font-size: 0.55rem; color: rgba(255,255,255,0.4); opacity: 0; transition: opacity 0.15s; }
     .slot.filled:hover .slot-edit { opacity: 1; }
 
-    /* preview */
     .preview-strip { padding-top: 0.9rem; border-top: 1px solid var(--gray-200); margin-top: 0.5rem; }
     .preview-label-row { font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray-400); margin-bottom: 0.55rem; }
     .dates-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
@@ -74,358 +95,590 @@
     .pill-month { font-size: 0.52rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gray-400); margin-top: 0.12rem; }
     .preview-empty { font-size: 0.72rem; color: var(--gray-400); font-style: italic; }
 
-    /* msg editor */
     .msg-textarea { width: 100%; border: 1px solid var(--gray-200); border-radius: 8px; padding: 0.65rem 0.85rem; font-family: 'Poppins', sans-serif; font-size: 0.8rem; color: var(--gray-900); background: var(--gray-50); outline: none; resize: vertical; min-height: 90px; line-height: 1.5; transition: border-color 0.15s; }
     .msg-textarea:focus { border-color: var(--gray-900); background: var(--white); }
     .msg-hint { font-size: 0.65rem; color: var(--gray-400); margin-top: 0.45rem; }
-    .msg-hint code { background: var(--gray-100); padding: 0.1rem 0.35rem; border-radius: 4px; }
-    .saving-indicator { font-size: 0.68rem; color: var(--gray-400); display: none; }
+    .saving-indicator { font-size: 0.7rem; color: var(--gray-400); display: none; }
 
-    /* buttons */
-    .btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.6rem 1.1rem; border-radius: 8px; font-family: 'Poppins', sans-serif; font-size: 0.78rem; font-weight: 500; border: none; cursor: pointer; transition: all 0.15s; }
-    .btn-primary { background: var(--gray-900); color: var(--white); }
-    .btn-primary:hover { background: var(--gray-700); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-ghost  { background: none; color: var(--gray-500); border: 1px solid var(--gray-200); }
-    .btn-ghost:hover  { border-color: var(--gray-500); color: var(--gray-900); }
-    .btn-danger { background: none; color: var(--red); border: 1px solid #fca5a5; }
-    .btn-danger:hover { background: #fef2f2; }
-    .btn-sm   { padding: 0.4rem 0.75rem; font-size: 0.7rem; }
-    .btn-full { width: 100%; justify-content: center; }
+    /* ── GALLERY ADMIN ── */
+    .upload-zone {
+      border: 2px dashed var(--gray-200); border-radius: 12px;
+      padding: 2.5rem 1.5rem; text-align: center; cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 1.5rem;
+    }
+    .upload-zone:hover, .upload-zone.drag-over { border-color: var(--gray-700); background: var(--gray-50); }
+    .upload-zone input { display: none; }
+    .upload-zone-icon {
+      width: 32px; height: 32px;
+      margin: 0 auto 0.55rem;
+      color: var(--gray-500);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .upload-zone-icon svg { width: 100%; height: 100%; }
+    .upload-zone p { font-size: 0.8rem; color: var(--gray-500); }
+    .upload-zone small { font-size: 0.68rem; color: var(--gray-400); }
 
-    input[type="password"] { width: 100%; border: 1px solid var(--gray-200); border-radius: 8px; padding: 0.6rem 0.85rem; font-family: 'Poppins', sans-serif; font-size: 0.875rem; color: var(--gray-900); background: var(--gray-50); outline: none; transition: border-color 0.15s; margin-bottom: 0.75rem; }
-    input[type="password"]:focus { border-color: var(--gray-900); background: var(--white); }
-    label { display: block; font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); margin-bottom: 0.3rem; }
+    .upload-progress { margin-bottom: 1.5rem; display: none; }
+    .progress-bar-wrap { height: 4px; background: var(--gray-200); border-radius: 2px; overflow: hidden; margin-top: 0.5rem; }
+    .progress-bar { height: 100%; background: var(--gray-900); width: 0%; transition: width 0.2s; border-radius: 2px; }
+    .progress-label { font-size: 0.68rem; color: var(--gray-500); }
 
-    .logout-btn { font-size: 0.72rem; color: var(--gray-400); background: none; border: none; cursor: pointer; font-family: 'Poppins', sans-serif; padding: 0.25rem 0.5rem; border-radius: 4px; }
-    .logout-btn:hover { color: var(--gray-900); background: var(--gray-100); }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 500px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
 
-    /* calendar overlay */
-    .cal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .gallery-item {
+      position: relative; border-radius: 8px; overflow: hidden;
+      aspect-ratio: 3/4; background: var(--gray-100);
+      border: 2px solid transparent;
+      transition: border-color 0.15s;
+      cursor: grab;
+    }
+    .gallery-item.inactive { opacity: 0.4; }
+    .gallery-item.dragging { opacity: 0.5; border-color: var(--gray-700); cursor: grabbing; }
+    .gallery-item.drag-over-target { border-color: var(--blue); }
+
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+
+    .gallery-item-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.7));
+      padding: 0.5rem 0.4rem 0.4rem;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      opacity: 0; transition: opacity 0.15s;
+    }
+    .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+
+    .gallery-item-pos {
+      position: absolute; top: 0.35rem; left: 0.35rem;
+      background: rgba(0,0,0,0.5); color: white;
+      font-size: 0.58rem; font-weight: 600;
+      padding: 0.15rem 0.4rem; border-radius: 4px;
+    }
+
+    .gallery-item-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; transition: transform 0.1s;
+    }
+    .gallery-item-btn svg { width: 14px; height: 14px; }
+    .gallery-item-btn:hover { transform: scale(1.1); }
+    .btn-toggle { background: rgba(255,255,255,0.9); color: var(--gray-700); }
+    .btn-del    { background: rgba(220,38,38,0.9);   color: white; }
+
+    .gallery-empty { text-align: center; padding: 3rem 1rem; color: var(--gray-400); font-size: 0.8rem; }
+    .gallery-hint-text { font-size: 0.65rem; color: var(--gray-400); margin-bottom: 1rem; }
+
+    /* ── CALENDAR OVERLAY ── */
+    .cal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .cal-overlay.open { opacity: 1; pointer-events: all; }
-    .cal-card { background: var(--white); border-radius: 16px; padding: 1.4rem; width: 100%; max-width: 300px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); transform: translateY(10px) scale(0.97); transition: transform 0.22s ease; }
-    .cal-overlay.open .cal-card { transform: translateY(0) scale(1); }
+    .cal-card { background: var(--white); border-radius: 14px; padding: 1.5rem; width: 100%; max-width: 320px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
     .cal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-    .cal-month-label { font-size: 0.875rem; font-weight: 500; }
-    .cal-nav { display: flex; gap: 0.3rem; }
-    .cal-nav-btn { width: 28px; height: 28px; border: 1px solid var(--gray-200); border-radius: 6px; background: none; cursor: pointer; font-size: 0.85rem; color: var(--gray-700); display: flex; align-items: center; justify-content: center; transition: border-color 0.13s; }
+    .cal-month-label { font-size: 0.95rem; font-weight: 400; }
+    .cal-nav { display: flex; gap: 0.35rem; }
+    .cal-nav-btn { width: 30px; height: 30px; border: 1px solid var(--gray-200); border-radius: 6px; background: var(--white); cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; }
     .cal-nav-btn:hover { border-color: var(--gray-700); }
-    .cal-nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
-    .cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 0.3rem; }
-    .cal-wd { text-align: center; font-size: 0.58rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gray-400); padding: 0.2rem 0; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
-    .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.78rem; cursor: pointer; color: var(--gray-700); border: 1px solid transparent; transition: all 0.12s; }
-    .cal-day:hover { background: var(--gray-100); }
-    .cal-day.today { border-color: var(--gray-200); font-weight: 600; }
-    .cal-day.selected { background: var(--gray-900); color: var(--white); }
-    .cal-day.selected:hover { background: var(--gray-700); }
-    .cal-day.past { color: var(--gray-200); cursor: not-allowed; pointer-events: none; }
-    .cal-day.empty { cursor: default; pointer-events: none; }
-    .cal-selected-info { text-align: center; font-size: 0.7rem; color: var(--gray-500); margin-top: 0.6rem; min-height: 1rem; }
-    .cal-selected-info strong { color: var(--gray-900); }
-    .cal-actions { display: flex; gap: 0.4rem; margin-top: 0.85rem; justify-content: flex-end; }
+    .cal-nav-btn:disabled { opacity: 0.25; pointer-events: none; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7,1fr); margin-bottom: 0.4rem; }
+    .cal-wd { text-align: center; font-size: 0.58rem; font-weight: 600; text-transform: uppercase; color: var(--gray-400); padding: 0.2rem 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 0.9rem; }
+    .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 0.78rem; cursor: pointer; transition: background 0.12s; }
+    .cal-day:not(.empty):not(.past):hover { background: var(--gray-100); }
+    .cal-day.past    { color: var(--gray-200); cursor: default; }
+    .cal-day.empty   { cursor: default; }
+    .cal-day.today   { font-weight: 600; }
+    .cal-day.selected { background: var(--gray-900) !important; color: white; font-weight: 500; }
+    .cal-selected-info { font-size: 0.78rem; color: var(--gray-500); text-align: center; margin-bottom: 1rem; min-height: 1.2rem; }
+    .cal-actions { display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end; }
 
-    /* toast */
-    #toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--gray-900); color: var(--white); padding: 0.58rem 1.1rem; border-radius: 8px; font-size: 0.76rem; font-weight: 500; transition: transform 0.22s ease; z-index: 300; pointer-events: none; white-space: nowrap; }
-    #toast.show { transform: translateX(-50%) translateY(0); }
+    /* ── TOAST ── */
+    #toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(8px); background: var(--gray-900); color: white; padding: 0.6rem 1.25rem; border-radius: 2rem; font-size: 0.78rem; opacity: 0; transition: opacity 0.25s, transform 0.25s; pointer-events: none; z-index: 200; white-space: nowrap; }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     #toast.err  { background: var(--red); }
+
+    .user-badge { font-size: 0.68rem; color: var(--gray-400); }
   </style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="login-screen">
-  <div class="login-card">
-    <h1>Moreirart</h1>
-    <p>Admin — availability manager</p>
-    <label for="pwd">Password</label>
-    <input type="password" id="pwd" placeholder="Enter password" autocomplete="current-password">
-    <button class="btn btn-primary btn-full" onclick="doLogin()">Enter</button>
-    <div class="login-error" id="login-error">Wrong password. Try again.</div>
-  </div>
-</div>
-
-<!-- APP -->
-<div id="app">
-  <div class="app-header">
-    <div class="app-brand">Moreirart <span>/ availability</span></div>
-    <button class="logout-btn" onclick="logout()">Logout</button>
-  </div>
-
-  <div class="app-body">
-
-    <div class="section-label">Availability slots</div>
-    <div class="card">
-      <div class="month-nav">
-        <button class="icon-btn" id="prev-btn" onclick="changeMonth(-1)">‹</button>
-        <div class="month-nav-label" id="month-label">—</div>
-        <button class="icon-btn" onclick="changeMonth(1)">›</button>
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>Moreirart</h1>
+      <p>Admin — sign in to continue</p>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" placeholder="your@email.com" autocomplete="username">
       </div>
-      <div class="slots-hint">Tap an empty slot to add a date · tap a filled slot to edit or remove</div>
-      <div class="slots-grid" id="slots-grid"></div>
-      <div class="preview-strip">
-        <div class="preview-label-row">Preview — as seen on site · <span id="preview-month-name">—</span></div>
-        <div class="dates-row" id="preview-row"></div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="pwd" placeholder="••••••••" autocomplete="current-password">
       </div>
-    </div>
-
-    <div class="section-label">WhatsApp booking message</div>
-    <div class="card">
-      <textarea class="msg-textarea" id="msg-textarea" placeholder="Loading..."></textarea>
-      <div class="msg-hint">Use <code>{DATE}</code> where the date should appear — e.g. "March 14th"</div>
-      <div style="display:flex; align-items:center; gap:0.75rem; margin-top:0.85rem;">
-        <button class="btn btn-primary btn-sm" onclick="saveMessage()">Save message</button>
-        <span class="saving-indicator" id="saving-indicator">Saving…</span>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<!-- CALENDAR OVERLAY -->
-<div class="cal-overlay" id="cal-overlay" onclick="overlayClick(event)">
-  <div class="cal-card" id="cal-card">
-    <div class="cal-top">
-      <div class="cal-month-label" id="cal-label">—</div>
-      <div class="cal-nav">
-        <button class="cal-nav-btn" id="cal-prev" onclick="calNav(-1)">‹</button>
-        <button class="cal-nav-btn" id="cal-next" onclick="calNav(1)">›</button>
-      </div>
-    </div>
-    <div class="cal-weekdays">
-      <div class="cal-wd">Su</div><div class="cal-wd">Mo</div>
-      <div class="cal-wd">Tu</div><div class="cal-wd">We</div>
-      <div class="cal-wd">Th</div><div class="cal-wd">Fr</div>
-      <div class="cal-wd">Sa</div>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <div class="cal-selected-info" id="cal-info">No date selected</div>
-    <div class="cal-actions">
-      <button class="btn btn-danger btn-sm" id="cal-remove-btn" onclick="removeDate()" style="display:none; margin-right:auto">Remove</button>
-      <button class="btn btn-ghost btn-sm" onclick="calClose()">Cancel</button>
-      <button class="btn btn-primary btn-sm" id="cal-confirm-btn" onclick="calConfirm()" disabled>Confirm</button>
+      <div class="login-error" id="login-error">Incorrect email or password.</div>
+      <br>
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()">Sign in</button>
     </div>
   </div>
-</div>
 
-<div id="toast"></div>
+  <!-- APP -->
+  <div id="app">
+    <header class="app-header">
+      <div class="app-brand">Moreirart <span>/ Admin</span></div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <span class="user-badge" id="user-email"></span>
+        <button class="btn btn-ghost btn-sm" onclick="logout()">Sign out</button>
+      </div>
+    </header>
 
-<script>
-const SUPABASE_URL   = 'https://tweiotqxxgehsohrvquf.supabase.co';
-const SUPABASE_KEY   = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3ZWlvdHF4eGdlaHNvaHJ2cXVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0OTI5MTksImV4cCI6MjA4ODA2ODkxOX0.XCkY2byRdNMSvdkBxTJT9jtUyOB2L49cpWgdQbxp96s';
-const ADMIN_PASSWORD = 'Apprecielectric2025';
-const MAX_SLOTS      = 8;
+    <div class="app-tabs">
+      <button class="app-tab active" onclick="switchAppTab('availability')">Availability</button>
+      <button class="app-tab"        onclick="switchAppTab('gallery')">Gallery</button>
+    </div>
 
-const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const DEFAULT_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!";
+    <div class="app-body">
 
-// AUTH
-function doLogin() {
-  if (document.getElementById('pwd').value === ADMIN_PASSWORD) {
-    sessionStorage.setItem('ma_auth','1');
+      <!-- AVAILABILITY TAB -->
+      <div class="tab-panel active" id="tab-availability">
+        <div class="section-label">Availability</div>
+        <div class="card">
+          <div class="month-nav">
+            <button class="icon-btn" id="prev-btn" onclick="changeMonth(-1)">‹</button>
+            <div class="month-nav-label" id="month-label">—</div>
+            <button class="icon-btn" onclick="changeMonth(1)">›</button>
+          </div>
+          <div class="slots-hint">Tap an empty slot to add a date · tap a filled slot to edit or remove</div>
+          <div class="slots-grid" id="slots-grid"></div>
+          <div class="preview-strip">
+            <div class="preview-label-row">Preview · <span id="preview-month-name">—</span></div>
+            <div class="dates-row" id="preview-row"></div>
+          </div>
+        </div>
+
+        <div class="section-label">WhatsApp booking message</div>
+        <div class="card">
+          <textarea class="msg-textarea" id="msg-textarea" placeholder="Loading..."></textarea>
+          <div class="msg-hint">Use <code>{DATE}</code> where the date should appear — e.g. "March 14th"</div>
+          <div style="display:flex;align-items:center;gap:0.75rem;margin-top:0.85rem;">
+            <button class="btn btn-primary btn-sm" onclick="saveMessage()">Save message</button>
+            <span class="saving-indicator" id="saving-indicator">Saving…</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GALLERY TAB -->
+      <div class="tab-panel" id="tab-gallery">
+        <div class="section-label">Portfolio Gallery</div>
+
+        <!-- Upload zone -->
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()"
+             ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFiles(event)">
+          <input type="file" id="file-input" accept="image/*" multiple onchange="handleFiles(this.files)">
+          <div class="upload-zone-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+              <circle cx="8" cy="9" r="1.4"></circle>
+              <path d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19"></path>
+            </svg>
+          </div>
+          <p>Click or drag images here to upload</p>
+          <small>JPG, PNG, WEBP · Multiple files supported</small>
+        </div>
+
+        <div class="upload-progress" id="upload-progress">
+          <div class="progress-label" id="progress-label">Uploading…</div>
+          <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+        </div>
+
+        <div class="card" style="padding:1rem;">
+          <div class="gallery-hint-text">Drag to reorder · eye icon to show/hide · trash to delete</div>
+          <div class="gallery-grid" id="gallery-grid">
+            <div class="gallery-empty">Loading gallery…</div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:0.5rem;padding-top:0.75rem;border-top:1px solid var(--gray-200);">
+            <span id="gallery-count" style="font-size:0.68rem;color:var(--gray-400);align-self:center;margin-right:auto;"></span>
+            <button class="btn btn-primary btn-sm" onclick="saveGalleryOrder()">Save order</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CALENDAR OVERLAY -->
+  <div class="cal-overlay" id="cal-overlay" onclick="overlayClick(event)">
+    <div class="cal-card">
+      <div class="cal-top">
+        <div class="cal-month-label" id="cal-label">—</div>
+        <div class="cal-nav">
+          <button class="cal-nav-btn" id="cal-prev" onclick="calNav(-1)">‹</button>
+          <button class="cal-nav-btn" id="cal-next" onclick="calNav(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <div class="cal-wd">Su</div><div class="cal-wd">Mo</div><div class="cal-wd">Tu</div>
+        <div class="cal-wd">We</div><div class="cal-wd">Th</div><div class="cal-wd">Fr</div>
+        <div class="cal-wd">Sa</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-selected-info" id="cal-info">No date selected</div>
+      <div class="cal-actions">
+        <button class="btn btn-danger btn-sm" id="cal-remove-btn" onclick="removeDate()" style="display:none;margin-right:auto">Remove</button>
+        <button class="btn btn-ghost btn-sm" onclick="calClose()">Cancel</button>
+        <button class="btn btn-primary btn-sm" id="cal-confirm-btn" onclick="calConfirm()" disabled>Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+  const SUPABASE_URL    = 'https://tweiotqxxgehsohrvquf.supabase.co';
+  const SUPABASE_KEY    = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3ZWlvdHF4eGdlaHNvaHJ2cXVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0OTI5MTksImV4cCI6MjA4ODA2ODkxOX0.XCkY2byRdNMSvdkBxTJT9jtUyOB2L49cpWgdQbxp96s';
+  const CLOUDINARY_NAME = 'dvimfzimi';
+  const CLOUDINARY_PRESET = 'moreirart';
+
+  const MAX_SLOTS    = 8;
+  const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const { createClient } = supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ── AUTH ─────────────────────────────────────
+  async function doLogin() {
+    const email = document.getElementById('email').value.trim();
+    const pwd   = document.getElementById('pwd').value;
+    const btn   = document.getElementById('login-btn');
+    const err   = document.getElementById('login-error');
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    err.style.display = 'none';
+    const { data, error } = await sb.auth.signInWithPassword({ email, password: pwd });
+    if (error) {
+      err.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Sign in'; return;
+    }
+    showApp(data.user);
+  }
+  document.getElementById('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+  async function logout() { await sb.auth.signOut(); location.reload(); }
+
+  function showApp(user) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('app').style.display = 'block';
+    document.getElementById('user-email').textContent = user.email;
     init();
-  } else {
-    document.getElementById('login-error').style.display = 'block';
   }
-}
-document.getElementById('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-function logout() { sessionStorage.removeItem('ma_auth'); location.reload(); }
-if (sessionStorage.getItem('ma_auth') === '1') {
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-}
 
-// SUPABASE
-const SB_H = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
-async function sb(path, opts = {}) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: SB_H, ...opts });
-  if (r.status === 204 || r.status === 200 && opts.method === 'DELETE') return null;
-  return r.json();
-}
+  sb.auth.getSession().then(({ data: { session } }) => { if (session) showApp(session.user); });
 
-// STATE
-const today = new Date(); today.setHours(0,0,0,0);
-const todayStr = today.toISOString().split('T')[0];
-let viewYear = today.getFullYear(), viewMonth = today.getMonth();
-let allDates = new Set();
-let calSlotDate = null, calPicked = null, calViewYear = 0, calViewMonth = 0;
+  // ── SUPABASE REST (authenticated) ────────────
+  async function sbReq(path, opts = {}) {
+    const { data: { session } } = await sb.auth.getSession();
+    const token = session?.access_token || SUPABASE_KEY;
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: {
+        apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json', Prefer: 'return=representation',
+        ...opts.headers
+      }
+    });
+    if (r.status === 204 || (r.status === 200 && opts.method === 'DELETE')) return null;
+    return r.json();
+  }
 
-// INIT
-async function init() {
-  await Promise.all([loadAllDates(), loadMessage()]);
-  renderMonth();
-}
+  // ── APP TABS ─────────────────────────────────
+  function switchAppTab(name) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.app-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(`tab-${name}`).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'gallery') loadGallery();
+  }
 
-async function loadAllDates() {
-  const rows = await sb('availability?select=date&order=date.asc');
-  allDates = new Set((rows || []).map(r => r.date));
-}
+  // ── INIT ─────────────────────────────────────
+  async function init() {
+    await Promise.all([loadAllDates(), loadMessage()]);
+    renderMonth();
+  }
 
-// MONTH
-function changeMonth(dir) {
-  viewMonth += dir;
-  if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
-  if (viewMonth > 11) { viewMonth = 0;  viewYear++; }
-  renderMonth();
-}
+  // ══════════════════════════════════════════════
+  // AVAILABILITY
+  // ══════════════════════════════════════════════
+  const today    = new Date(); today.setHours(0,0,0,0);
+  const todayStr = today.toISOString().split('T')[0];
+  let viewYear = today.getFullYear(), viewMonth = today.getMonth();
+  let allDates = new Set();
+  let calSlotDate = null, calPicked = null, calViewYear = 0, calViewMonth = 0;
 
-function renderMonth() {
-  const isCurrent = viewYear === today.getFullYear() && viewMonth === today.getMonth();
-  document.getElementById('prev-btn').disabled = isCurrent;
-  document.getElementById('month-label').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
-  document.getElementById('preview-month-name').textContent = MONTHS[viewMonth];
+  async function loadAllDates() {
+    const rows = await sbReq('availability?select=date&order=date.asc');
+    allDates = new Set((rows || []).map(r => r.date));
+  }
 
-  const prefix = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-`;
-  const monthDates = [...allDates].filter(d => d.startsWith(prefix)).sort();
+  function changeMonth(dir) {
+    viewMonth += dir;
+    if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+    if (viewMonth > 11) { viewMonth = 0;  viewYear++; }
+    renderMonth();
+  }
 
-  renderSlots(monthDates);
-  renderPreview(monthDates);
-}
+  function renderMonth() {
+    const isCurrent = viewYear === today.getFullYear() && viewMonth === today.getMonth();
+    document.getElementById('prev-btn').disabled = isCurrent;
+    document.getElementById('month-label').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+    document.getElementById('preview-month-name').textContent = MONTHS[viewMonth];
+    const prefix = `${viewYear}-${String(viewMonth+1).padStart(2,'0')}-`;
+    const monthDates = [...allDates].filter(d => d.startsWith(prefix)).sort();
+    renderSlots(monthDates);
+    renderPreview(monthDates);
+  }
 
-function renderSlots(monthDates) {
-  const grid = document.getElementById('slots-grid');
-  grid.innerHTML = '';
-  for (let i = 0; i < MAX_SLOTS; i++) {
-    const dateStr = monthDates[i] || null;
-    const el = document.createElement('div');
-    el.className = 'slot' + (dateStr ? ' filled' : '');
-    el.onclick = () => openCal(dateStr);
-    if (dateStr) {
-      const d = new Date(dateStr + 'T12:00:00');
-      el.innerHTML = `<div class="slot-edit">✎</div><div class="slot-day">${d.getDate()}</div><div class="slot-month">${MONTHS_SHORT[d.getMonth()]}</div>`;
-    } else {
-      el.innerHTML = `<div class="slot-day" style="font-size:1.1rem;color:#d1d5db">+</div><div class="slot-plus">add</div>`;
+  function renderSlots(monthDates) {
+    const grid = document.getElementById('slots-grid');
+    grid.innerHTML = '';
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      const dateStr = monthDates[i] || null;
+      const el = document.createElement('div');
+      el.className = 'slot' + (dateStr ? ' filled' : '');
+      el.onclick = () => openCal(dateStr);
+      el.innerHTML = dateStr
+        ? (() => { const d = new Date(dateStr+'T12:00:00'); return `<div class="slot-edit">✎</div><div class="slot-day">${d.getDate()}</div><div class="slot-month">${MONTHS_SHORT[d.getMonth()]}</div>`; })()
+        : `<div class="slot-day" style="font-size:1.1rem;color:#d1d5db">+</div>`;
+      grid.appendChild(el);
     }
-    grid.appendChild(el);
-  }
-}
-
-function renderPreview(monthDates) {
-  const row = document.getElementById('preview-row');
-  row.innerHTML = '';
-  if (!monthDates.length) {
-    row.innerHTML = '<span class="preview-empty">No dates set this month</span>'; return;
-  }
-  monthDates.forEach(dateStr => {
-    const d = new Date(dateStr + 'T12:00:00');
-    const el = document.createElement('div');
-    el.className = 'date-pill';
-    el.innerHTML = `<span class="pill-day">${d.getDate()}</span><span class="pill-month">${MONTHS_SHORT[d.getMonth()]}</span>`;
-    row.appendChild(el);
-  });
-}
-
-// CALENDAR
-function openCal(existingDateStr) {
-  calSlotDate = existingDateStr;
-  calPicked   = existingDateStr || null;
-  calViewYear  = viewYear;
-  calViewMonth = viewMonth;
-  document.getElementById('cal-remove-btn').style.display = existingDateStr ? 'inline-flex' : 'none';
-  document.getElementById('cal-confirm-btn').disabled = !existingDateStr;
-  renderCal();
-  document.getElementById('cal-overlay').classList.add('open');
-}
-
-function calClose() {
-  document.getElementById('cal-overlay').classList.remove('open');
-  calSlotDate = null; calPicked = null;
-}
-
-function overlayClick(e) { if (e.target === document.getElementById('cal-overlay')) calClose(); }
-
-function calNav(dir) {
-  calViewMonth += dir;
-  if (calViewMonth < 0)  { calViewMonth = 11; calViewYear--; }
-  if (calViewMonth > 11) { calViewMonth = 0;  calViewYear++; }
-  renderCal();
-}
-
-function renderCal() {
-  const isNow = calViewYear === today.getFullYear() && calViewMonth === today.getMonth();
-  document.getElementById('cal-prev').disabled = isNow;
-  document.getElementById('cal-label').textContent = `${MONTHS[calViewMonth]} ${calViewYear}`;
-
-  const grid = document.getElementById('cal-grid');
-  grid.innerHTML = '';
-  const firstDay    = new Date(calViewYear, calViewMonth, 1).getDay();
-  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-
-  for (let i = 0; i < firstDay; i++) {
-    const el = document.createElement('div'); el.className = 'cal-day empty'; grid.appendChild(el);
-  }
-  for (let d = 1; d <= daysInMonth; d++) {
-    const ds   = `${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    const past = ds < todayStr;
-    const el   = document.createElement('div');
-    el.textContent = d;
-    el.className = 'cal-day' + (past ? ' past' : '') + (ds === todayStr ? ' today' : '') + (ds === calPicked ? ' selected' : '');
-    if (!past) el.onclick = () => { calPicked = ds; document.getElementById('cal-confirm-btn').disabled = false; renderCal(); };
-    grid.appendChild(el);
   }
 
-  const info = document.getElementById('cal-info');
-  if (calPicked) {
-    const d = new Date(calPicked + 'T12:00:00');
-    const s = [,'st','nd','rd'][d.getDate()] || 'th';
-    info.innerHTML = `Selected: <strong>${MONTHS[d.getMonth()]} ${d.getDate()}${s}</strong>`;
-  } else {
-    info.textContent = 'No date selected';
+  function renderPreview(monthDates) {
+    const row = document.getElementById('preview-row');
+    row.innerHTML = '';
+    if (!monthDates.length) { row.innerHTML = '<span class="preview-empty">No dates set</span>'; return; }
+    monthDates.forEach(ds => {
+      const d = new Date(ds+'T12:00:00');
+      const el = document.createElement('div');
+      el.className = 'date-pill';
+      el.innerHTML = `<span class="pill-day">${d.getDate()}</span><span class="pill-month">${MONTHS_SHORT[d.getMonth()]}</span>`;
+      row.appendChild(el);
+    });
   }
-}
 
-async function calConfirm() {
-  if (!calPicked) return;
-  if (calSlotDate && calSlotDate !== calPicked) {
-    await sb(`availability?date=eq.${calSlotDate}`, { method: 'DELETE' });
+  function openCal(existing) {
+    calSlotDate = existing; calPicked = existing || null;
+    calViewYear = viewYear; calViewMonth = viewMonth;
+    document.getElementById('cal-remove-btn').style.display = existing ? 'inline-flex' : 'none';
+    document.getElementById('cal-confirm-btn').disabled = !existing;
+    renderCal();
+    document.getElementById('cal-overlay').classList.add('open');
+  }
+  function calClose() { document.getElementById('cal-overlay').classList.remove('open'); calSlotDate = null; calPicked = null; }
+  function overlayClick(e) { if (e.target === document.getElementById('cal-overlay')) calClose(); }
+  function calNav(dir) {
+    calViewMonth += dir;
+    if (calViewMonth < 0)  { calViewMonth = 11; calViewYear--; }
+    if (calViewMonth > 11) { calViewMonth = 0;  calViewYear++; }
+    renderCal();
+  }
+  function renderCal() {
+    document.getElementById('cal-prev').disabled = calViewYear === today.getFullYear() && calViewMonth === today.getMonth();
+    document.getElementById('cal-label').textContent = `${MONTHS[calViewMonth]} ${calViewYear}`;
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = '';
+    const first = new Date(calViewYear, calViewMonth, 1).getDay();
+    const days  = new Date(calViewYear, calViewMonth+1, 0).getDate();
+    for (let i = 0; i < first; i++) { const e = document.createElement('div'); e.className='cal-day empty'; grid.appendChild(e); }
+    for (let d = 1; d <= days; d++) {
+      const ds   = `${calViewYear}-${String(calViewMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const past = ds < todayStr;
+      const el   = document.createElement('div');
+      el.textContent = d;
+      el.className   = 'cal-day'+(past?' past':'')+(ds===todayStr?' today':'')+(ds===calPicked?' selected':'');
+      if (!past) el.onclick = () => { calPicked = ds; document.getElementById('cal-confirm-btn').disabled = false; renderCal(); };
+      grid.appendChild(el);
+    }
+    const info = document.getElementById('cal-info');
+    if (calPicked) { const d=new Date(calPicked+'T12:00:00'); const s=[,'st','nd','rd'][d.getDate()]||'th'; info.innerHTML=`Selected: <strong>${MONTHS[d.getMonth()]} ${d.getDate()}${s}</strong>`; }
+    else info.textContent = 'No date selected';
+  }
+  async function calConfirm() {
+    if (!calPicked) return;
+    if (calSlotDate && calSlotDate !== calPicked) { await sbReq(`availability?date=eq.${calSlotDate}`,{method:'DELETE'}); allDates.delete(calSlotDate); }
+    if (!allDates.has(calPicked)) { await sbReq('availability',{method:'POST',body:JSON.stringify({date:calPicked})}); allDates.add(calPicked); }
+    calClose(); renderMonth(); toast('Date saved ✓');
+  }
+  async function removeDate() {
+    if (!calSlotDate) return;
+    await sbReq(`availability?date=eq.${calSlotDate}`,{method:'DELETE'});
     allDates.delete(calSlotDate);
+    calClose(); renderMonth(); toast('Date removed');
   }
-  if (!allDates.has(calPicked)) {
-    await sb('availability', { method: 'POST', body: JSON.stringify({ date: calPicked }) });
-    allDates.add(calPicked);
+  async function loadMessage() {
+    const rows = await sbReq('settings?key=eq.whatsapp_message');
+    document.getElementById('msg-textarea').value = rows?.[0]?.value || "Hi Thiago! I'd love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!";
   }
-  calClose(); renderMonth(); toast('Date saved ✓');
-}
-
-async function removeDate() {
-  if (!calSlotDate) return;
-  await sb(`availability?date=eq.${calSlotDate}`, { method: 'DELETE' });
-  allDates.delete(calSlotDate);
-  calClose(); renderMonth(); toast('Date removed');
-}
-
-// MESSAGE
-async function loadMessage() {
-  const rows = await sb('settings?key=eq.whatsapp_message');
-  document.getElementById('msg-textarea').value = rows?.[0]?.value || DEFAULT_WA_MESSAGE;
-}
-
-async function saveMessage() {
-  const value = document.getElementById('msg-textarea').value.trim();
-  if (!value) { toast('Message cannot be empty', true); return; }
-  const ind = document.getElementById('saving-indicator');
-  ind.style.display = 'inline';
-  const payload = { value, updated_at: new Date().toISOString() };
-  const updated = await sb('settings?key=eq.whatsapp_message', { method: 'PATCH', body: JSON.stringify(payload) });
-  if (!updated || !updated.length) {
-    await sb('settings', { method: 'POST', body: JSON.stringify({ key: 'whatsapp_message', ...payload }) });
+  async function saveMessage() {
+    const value = document.getElementById('msg-textarea').value.trim();
+    if (!value) { toast('Message cannot be empty', true); return; }
+    const ind = document.getElementById('saving-indicator'); ind.style.display = 'inline';
+    await sbReq('settings?key=eq.whatsapp_message',{method:'PATCH',body:JSON.stringify({value,updated_at:new Date().toISOString()})});
+    ind.style.display = 'none'; toast('Message saved ✓');
   }
-  ind.style.display = 'none';
-  toast('Message saved ✓');
-}
 
-// TOAST
-let tt;
-function toast(msg, err = false) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.className = 'show' + (err ? ' err' : '');
-  clearTimeout(tt); tt = setTimeout(() => { el.className = ''; }, 2400);
-}
+  // ══════════════════════════════════════════════
+  // GALLERY
+  // ══════════════════════════════════════════════
+  let galleryImages = [];
+  let dragSrcIndex  = null;
 
-if (sessionStorage.getItem('ma_auth') === '1') init();
-</script>
+  const ICON_EYE = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"></path>
+      <circle cx="12" cy="12" r="2.8"></circle>
+    </svg>`;
+  const ICON_HIDE = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 3l18 18"></path>
+      <path d="M10.6 6.4A11.7 11.7 0 0 1 12 6c6.2 0 10 6 10 6a17.7 17.7 0 0 1-3.4 4.2"></path>
+      <path d="M6.2 6.9C3.7 8.6 2 12 2 12s3.8 6 10 6c1.6 0 3-.4 4.2-1"></path>
+    </svg>`;
+  const ICON_TRASH = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 6h18"></path>
+      <path d="M8 6V4h8v2"></path>
+      <path d="M19 6l-1 14H6L5 6"></path>
+      <path d="M10 10v7M14 10v7"></path>
+    </svg>`;
+
+  async function loadGallery() {
+    const rows = await sbReq('gallery_images?order=position.asc');
+    galleryImages = rows || [];
+    renderGallery();
+  }
+
+  function renderGallery() {
+    const grid = document.getElementById('gallery-grid');
+    const count = document.getElementById('gallery-count');
+    count.textContent = `${galleryImages.length} image${galleryImages.length !== 1 ? 's' : ''}`;
+    if (!galleryImages.length) {
+      grid.innerHTML = '<div class="gallery-empty">No images yet — upload some above</div>'; return;
+    }
+    grid.innerHTML = '';
+    galleryImages.forEach((img, i) => {
+      const el = document.createElement('div');
+      el.className = 'gallery-item' + (img.active ? '' : ' inactive');
+      el.draggable = true;
+      el.dataset.index = i;
+      el.innerHTML = `
+        <img src="${img.url}" alt="Gallery ${i+1}" loading="lazy">
+        <div class="gallery-item-pos">${i+1}</div>
+        <div class="gallery-item-overlay">
+          <button class="gallery-item-btn btn-toggle" onclick="toggleImage(${i})" title="${img.active ? 'Hide' : 'Show'}" aria-label="${img.active ? 'Hide image' : 'Show image'}">${img.active ? ICON_EYE : ICON_HIDE}</button>
+          <button class="gallery-item-btn btn-del"    onclick="deleteImage(${i})" title="Delete" aria-label="Delete image">${ICON_TRASH}</button>
+        </div>`;
+      el.addEventListener('dragstart', e => { dragSrcIndex = i; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+      el.addEventListener('dragend',   () => { el.classList.remove('dragging'); document.querySelectorAll('.gallery-item').forEach(x => x.classList.remove('drag-over-target')); });
+      el.addEventListener('dragover',  e => { e.preventDefault(); el.classList.add('drag-over-target'); });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over-target'));
+      el.addEventListener('drop',      e => { e.preventDefault(); if (dragSrcIndex !== null && dragSrcIndex !== i) { const moved = galleryImages.splice(dragSrcIndex, 1)[0]; galleryImages.splice(i, 0, moved); renderGallery(); } });
+      grid.appendChild(el);
+    });
+  }
+
+  async function toggleImage(i) {
+    const img = galleryImages[i];
+    await sbReq(`gallery_images?id=eq.${img.id}`, { method: 'PATCH', body: JSON.stringify({ active: !img.active }) });
+    img.active = !img.active;
+    renderGallery();
+    toast(img.active ? 'Image visible ✓' : 'Image hidden');
+  }
+
+  async function deleteImage(i) {
+    const img = galleryImages[i];
+    if (!confirm('Delete this image permanently?')) return;
+    // Delete from Cloudinary via unsigned (just removes from Supabase — Cloudinary stays unless cleaned manually)
+    await sbReq(`gallery_images?id=eq.${img.id}`, { method: 'DELETE' });
+    galleryImages.splice(i, 1);
+    renderGallery();
+    toast('Image deleted');
+  }
+
+  async function saveGalleryOrder() {
+    const { data: { session } } = await sb.auth.getSession();
+    const token = session?.access_token || SUPABASE_KEY;
+    // Update position for each image
+    await Promise.all(galleryImages.map((img, i) =>
+      fetch(`${SUPABASE_URL}/rest/v1/gallery_images?id=eq.${img.id}`, {
+        method: 'PATCH',
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify({ position: i })
+      })
+    ));
+    toast('Order saved ✓');
+  }
+
+  // ── UPLOAD ───────────────────────────────────
+  function dragOver(e)  { e.preventDefault(); document.getElementById('upload-zone').classList.add('drag-over'); }
+  function dragLeave()  { document.getElementById('upload-zone').classList.remove('drag-over'); }
+  function dropFiles(e) { e.preventDefault(); dragLeave(); handleFiles(e.dataTransfer.files); }
+
+  async function handleFiles(files) {
+    if (!files.length) return;
+    const arr  = Array.from(files);
+    const prog = document.getElementById('upload-progress');
+    const bar  = document.getElementById('progress-bar');
+    const lbl  = document.getElementById('progress-label');
+    prog.style.display = 'block';
+
+    for (let i = 0; i < arr.length; i++) {
+      const file = arr[i];
+      lbl.textContent = `Uploading ${i+1} of ${arr.length}: ${file.name}`;
+      bar.style.width = `${Math.round((i / arr.length) * 100)}%`;
+
+      try {
+        // 1 — Upload to Cloudinary
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('upload_preset', CLOUDINARY_PRESET);
+        fd.append('folder', 'moreirart/gallery');
+
+        const cRes  = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`, { method: 'POST', body: fd });
+        const cData = await cRes.json();
+
+        if (cData.error) { toast(`Upload failed: ${cData.error.message}`, true); continue; }
+
+        // 2 — Save to Supabase
+        const nextPos = galleryImages.length;
+        const row = await sbReq('gallery_images', {
+          method: 'POST',
+          body: JSON.stringify({
+            cloudinary_id: cData.public_id,
+            url:           cData.secure_url,
+            position:      nextPos,
+            active:        true
+          })
+        });
+        if (row?.[0]) galleryImages.push(row[0]);
+
+      } catch(err) { toast(`Error uploading ${file.name}`, true); }
+    }
+
+    bar.style.width = '100%';
+    lbl.textContent = 'Done!';
+    setTimeout(() => { prog.style.display = 'none'; bar.style.width = '0%'; }, 1500);
+    renderGallery();
+    toast(`${arr.length} image${arr.length > 1 ? 's' : ''} uploaded ✓`);
+  }
+
+  // ── TOAST ────────────────────────────────────
+  let tt;
+  function toast(msg, err = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = 'show' + (err ? ' err' : '');
+    clearTimeout(tt); tt = setTimeout(() => { el.className = ''; }, 2400);
+  }
+  </script>
 </body>
 </html>
