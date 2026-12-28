@@ -30,24 +30,30 @@ function initGallery(urls) {
   let pos = 0, vel = 0, target = null;      /* position in cards */
   let dragging = false, moved = 0, lastX = 0, lastT = 0;
   let playing = !reduced.matches, hover = false, visible = false;
+  let unfold = document.documentElement.classList.contains('motion') ? 0 : 1, unfolding = false;
   let settle = 0, step = 1, frame = 0, prevT = 0, shown = -1;
 
   function measure() { step = cards[0].card.offsetWidth * 1.06; draw(); }
 
   function draw() {
     const half = total / 2;
+    const fan = 1 - Math.pow(1 - unfold, 4);   /* 0: a stack of prints, 1: the open wall */
     for (let k = 0; k < total; k++) {
       const { card, img } = cards[k];
       const d = mod(k - pos + half, total) - half;
       const a = Math.abs(d);
       if (a > 4.2) { card.style.visibility = 'hidden'; continue; }
-      if (!cards[k].loaded) { cards[k].loaded = true; setImage(img, urls[k % n], 800); }
+      if (!cards[k].loaded) {
+        cards[k].loaded = true;
+        img.addEventListener('load', () => img.classList.add('ready'), { once: true });
+        setImage(img, urls[k % n], 800);
+      }
       /* Concave wall: side pieces turn towards the viewer and come forward. */
-      const turn = Math.max(-62, Math.min(62, d * -17));
-      const x = Math.sin(d * 0.3) / 0.3 * step;
-      const z = (1 - Math.cos(d * 0.3)) / 0.3 * step * 0.9 - 60;
+      const turn = Math.max(-62, Math.min(62, d * -17)) * fan;
+      const x = Math.sin(d * 0.3) / 0.3 * step * fan;
+      const z = (1 - Math.cos(d * 0.3)) / 0.3 * step * 0.9 * fan - 60 - a * 26 * (1 - fan);
       card.style.visibility = 'visible';
-      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), 0, ${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg)`;
+      card.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), 0, ${z.toFixed(1)}px) rotateY(${turn.toFixed(2)}deg) rotateZ(${(d * 2.2 * (1 - fan)).toFixed(2)}deg)`;
       card.style.setProperty('--shade', Math.min(0.55, a * 0.2).toFixed(2));
       img.style.transform = `translateX(${(d * -3).toFixed(2)}%)`;
       card.style.zIndex = String(100 - Math.round(a * 10));
@@ -63,6 +69,7 @@ function initGallery(urls) {
   function tick(t) {
     const dt = Math.min(48, t - prevT || 16) / 16.67;
     prevT = t;
+    if (unfolding && unfold < 1) unfold = Math.min(1, unfold + dt * 16.67 / 1500);
     if (!dragging) {
       if (target !== null) {
         const gap = target - pos;
@@ -72,7 +79,7 @@ function initGallery(urls) {
         pos += vel * dt;
         vel *= Math.pow(0.94, dt);
         if (Math.abs(vel) <= 0.0015) { vel = 0; target = Math.round(pos); }
-      } else if (playing && !hover && !wall.matches(':focus-visible')) {
+      } else if (playing && unfold === 1 && !hover && !wall.matches(':focus-visible')) {
         pos += 0.0022 * dt;
       }
     }
@@ -145,6 +152,8 @@ function initGallery(urls) {
   setPlaying(playing);
 
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }, { rootMargin: '200px' }).observe(wall);
+  const opener = new IntersectionObserver(([e]) => { if (e.isIntersecting) { unfolding = true; opener.disconnect(); wake(); } }, { threshold: 0.35 });
+  opener.observe(wall);
   document.addEventListener('visibilitychange', wake);
   new ResizeObserver(measure).observe(wall);
 
@@ -186,8 +195,10 @@ function initGallery(urls) {
     $('viewer-thumbs').appendChild(b);
     return { b, img };
   });
-  function show(next) {
+  function show(next, from = 0) {
     at = mod(next, n);
+    big.style.translate = '';
+    if (from && !reduced.matches) big.animate([{ translate: `${from * 56}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     thumbs.forEach(({ b, img }, k) => {
       if (!img.src) setImage(img, urls[k], 800);
       if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
@@ -234,12 +245,12 @@ function initGallery(urls) {
   viewer.addEventListener('close', () => { document.documentElement.style.overflow = ''; pointers.clear(); wake(); });
   viewer.addEventListener('cancel', e => { e.preventDefault(); closeViewer(); });
   $('viewer-close').addEventListener('click', closeViewer);
-  $('viewer-prev').addEventListener('click', () => show(at - 1));
-  $('viewer-next').addEventListener('click', () => show(at + 1));
+  $('viewer-prev').addEventListener('click', () => show(at - 1, -1));
+  $('viewer-next').addEventListener('click', () => show(at + 1, 1));
   $('viewer-zoom').addEventListener('click', () => { if (scale > 1) { tx = ty = 0; zoomTo(1); } else zoomTo(2.5); });
   viewer.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight') show(at + 1);
-    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1, 1);
+    if (e.key === 'ArrowLeft') show(at - 1, -1);
   });
 
   stage.addEventListener('dblclick', e => { if (scale > 1) { tx = ty = 0; zoomTo(1); } else zoomTo(2.5, e.clientX, e.clientY); });
@@ -262,13 +273,19 @@ function initGallery(urls) {
     } else if (scale > 1) {
       tx += e.clientX - old.clientX; ty += e.clientY - old.clientY; paint();
     } else {
-      panned = e.clientX - startX;
+      panned = e.clientX - startX || 0;
+      big.style.translate = `${panned}px 0`;   /* the photo follows the finger */
     }
   });
   function lift(e) {
     if (!pointers.delete(e.pointerId)) return;
     pinch = 0;
-    if (!pointers.size && scale === 1 && Math.abs(panned) > 60) show(at + (panned < 0 ? 1 : -1));
+    if (!pointers.size && scale === 1 && Math.abs(panned) > 60) show(at + (panned < 0 ? 1 : -1), panned < 0 ? 1 : -1);
+    else if (big.style.translate) {
+      const back = big.style.translate;
+      big.style.translate = '';
+      if (!reduced.matches) big.animate([{ translate: back }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    }
     panned = 0;
   }
   stage.addEventListener('pointerup', lift);

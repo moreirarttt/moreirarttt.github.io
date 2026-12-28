@@ -4,11 +4,12 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 
 ## Arquivos
 
-- `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`: site público
+- `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`, `js/booking.js`: site público
 - `admin.html`, `css/admin.css`, `js/admin.js`: painel e recuperação de senha
 - `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular
 - `js/config.js`: endereço do Supabase e funções usadas pelas duas páginas
 - `supabase/security.sql`: regras de acesso do banco, para rodar no SQL Editor
+- `supabase/bookings.sql`: formulário de pedidos (tabela, limites e validação). Rodar no SQL Editor depois do `security.sql`. Enquanto não rodar, o formulário não aparece no site e o WhatsApp continua funcionando
 
 ## Ver no computador
 

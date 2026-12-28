@@ -13,3 +13,10 @@ if (/(^#|&)(type=recovery|error_code=)/.test(location.hash)) {
   s.src = 'https://www.googletagmanager.com/gtag/js?id=G-WR48F3PDGR';
   document.head.appendChild(s);
 }
+
+/* Entrance motion: only when wanted, and never at the cost of the content.
+   If the page script does not start, everything is shown after 4 seconds. */
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('motion');
+  setTimeout(() => { if (!window.pageStarted) document.documentElement.classList.remove('motion'); }, 4000);
+}

@@ -9,6 +9,9 @@ const DEFAULT_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with yo
 const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
+/* Sizes of a booking request: the keys are the ones the database accepts. */
+const BOOKING_SIZES = { small: 'Up to 10 cm', medium: '10 to 20 cm', large: 'Over 20 cm', unsure: 'Not sure yet' };
+
 /* Local calendar date. toISOString() is UTC and returns yesterday during Irish summer time. */
 function isoDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

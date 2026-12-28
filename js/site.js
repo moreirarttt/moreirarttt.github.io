@@ -44,7 +44,9 @@ async function loadAvail() {
     ]);
     const tpl = (settings[0]?.value || DEFAULT_WA_MESSAGE).trim();
 
-    [res0.filter(d => d.date >= today), res1].forEach((dates, i) => {
+    const open = [res0.filter(d => d.date >= today), res1];
+    fillBookingDays(open.flat());
+    open.forEach((dates, i) => {
       const block = document.getElementById(`month-${i}`);
       const row = block.querySelector('.month-days');
       const name = MONTHS[months[i].m];
@@ -92,6 +94,13 @@ document.querySelectorAll('.wa-plain').forEach(a => { a.href = buildWhatsAppUrl(
 document.getElementById('year').textContent = new Date().getFullYear();
 loadAvail();
 loadGallery();
+
+/* Each section comes in once, when it reaches the screen */
+const entrance = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); entrance.unobserve(e.target); }
+}), { rootMargin: '0px 0px -18% 0px' });
+document.querySelectorAll('.bio, .gallery-head, .bookings').forEach(el => entrance.observe(el));
+window.pageStarted = true;
 
 /* Marks the section on screen in the menu */
 const sections = new IntersectionObserver(entries => entries.forEach(e => {
