@@ -16,6 +16,7 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 - `supabase/security.sql`: regras de acesso do banco, para rodar no SQL Editor
 - `supabase/bookings.sql`: formulário de pedidos (tabela, limites e validação). Rodar depois do `security.sql`. Sem ele, o formulário não aparece no site e o WhatsApp continua funcionando
 - `supabase/notify.sql`: e-mails de cada pedido, pelo Resend: aviso para o Thiago e confirmação para o cliente que escolheu Email. Precisa do domínio verificado no Resend. Rodar depois do `bookings.sql`. A chave do Resend fica só no Vault do Supabase, com o nome `resend_key`, nunca no repositório
+- `supabase/awake.sql`: tarefa diária (05:17 UTC) que só grava a hora em uma tabela própria, para diminuir a chance de o Supabase grátis pausar em uma semana parada. Não é garantia. Rodar depois do `security.sql`
 - `tests/`: testes das funções e dos arquivos que as páginas pedem
 
 ## Ver no computador
