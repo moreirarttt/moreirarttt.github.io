@@ -22,13 +22,55 @@ async function rpc(name, body = {}) {
 const newTicket = async () => { ticket = await rpc('booking_ticket'); };
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
-/* Called by site.js with the open dates */
+/* Called by site.js with the open dates: one tile each, like the ones at the top of the page */
 function fillBookingDays(dates) {
-  field('day').append(...dates.map(({ date }) => {
+  document.getElementById('day-choices').replaceChildren(...dates.map(({ date }) => {
     const d = new Date(date + 'T12:00:00');
-    return new Option(`${d.toLocaleDateString('en-IE', { weekday: 'long' })}, ${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}`, date);
+    const label = document.createElement('label'), input = document.createElement('input'), tile = document.createElement('span'), num = document.createElement('b');
+    input.type = 'radio'; input.name = 'day'; input.value = date;
+    input.setAttribute('aria-label', dayName(date));
+    num.textContent = d.getDate();
+    tile.append(WEEKDAYS[d.getDay()], num, MONTHS_SHORT[d.getMonth()]);
+    label.append(input, tile);
+    return label;
   }));
+  showStep(step, false);
 }
+const dayName = date => { const d = new Date(date + 'T12:00:00'); return `${d.toLocaleDateString('en-IE', { weekday: 'long' })}, ${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}`; };
+
+/* ── STEPS: easy questions first, personal details last ── */
+const STEP_NAMES = ['idea', 'body', 'date', 'contact'];
+let step = 'idea';
+const steps = () => STEP_NAMES.filter(s => s !== 'date' || document.querySelector('#day-choices label'));
+
+function showStep(name, moveFocus = true) {
+  const all = steps(), back = all.indexOf(name) < all.indexOf(step);
+  step = name;
+  const at = all.indexOf(step), last = at === all.length - 1;
+  bookingForm.querySelectorAll('.step').forEach(el => {
+    el.hidden = el.dataset.step !== step;
+    el.classList.toggle('from-left', back);
+  });
+  document.getElementById('step-count').textContent = `Step ${at + 1} of ${all.length}`;
+  document.getElementById('steps-line').replaceChildren(...all.map((_, i) => { const x = document.createElement('i'); if (i <= at) x.className = 'on'; return x; }));
+  document.getElementById('step-back').hidden = at === 0;
+  document.getElementById('booking-send').textContent = last ? 'Send request' : 'Continue';
+  document.getElementById('booking-privacy').hidden = !last;
+  if (last) document.getElementById('booking-summary').textContent = [placement(), BOOKING_SIZES[field('size').value], field('cover_up').checked && 'Cover-up', pickedDay() ? dayName(pickedDay()) : 'Flexible date'].filter(Boolean).join(' · ');
+  if (!moveFocus) return;
+  bookingForm.querySelector('.step:not([hidden]) h3').focus({ preventScroll: true });
+  if (bookingForm.getBoundingClientRect().top < 72) bookingForm.scrollIntoView();
+}
+document.getElementById('step-back').addEventListener('click', () => { problem(''); const all = steps(); showStep(all[all.indexOf(step) - 1]); });
+
+const pickedDay = () => bookingForm.querySelector('[name=day]:checked')?.value || '';
+const placement = () => field('place').value === 'other' ? field('placement').value.trim() : field('place').value;
+field('place').forEach(r => r.addEventListener('change', () => {
+  const other = field('place').value === 'other';
+  document.getElementById('other-place').hidden = !other;
+  fail('place', ''); fail('placement', '');
+  if (other) field('placement').focus();
+}));
 
 function showChannel() {
   const c = CHANNELS[field('channel').value], input = field('contact');
@@ -59,35 +101,43 @@ function fail(name, text) {
   const p = document.getElementById(`${name}-error`);
   p.textContent = text;
   p.hidden = !text;
-  const el = name === 'size' ? document.getElementById('size-group') : field(name);
+  const el = document.getElementById(`${name}-group`) || field(name);
   if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
 }
 
-function readForm() {
-  const v = name => field(name).value.trim();
-  const channel = field('channel').value, contact = cleanContact(channel, v('contact'));
-  const errors = {
-    name: v('name').length < 2 ? 'Tell me your name.' : '',
-    contact: contact ? '' : { whatsapp: 'Check the number. It needs the country code, like +353.', email: 'Check the email address.', instagram: 'Check the username.' }[channel],
-    idea: v('idea').length < 10 ? 'Tell me a little more about the idea.' : '',
-    placement: v('placement').length < 2 ? 'Tell me where on your body.' : '',
+const contactValue = () => cleanContact(field('channel').value, field('contact').value);
+const CHECKS = {
+  idea: () => ({ idea: field('idea').value.trim().length < 10 ? 'Tell me a little more about the idea.' : '' }),
+  body: () => ({
+    place: field('place').value ? '' : 'Pick a place.',
+    placement: field('place').value === 'other' && placement().length < 2 ? 'Tell me where on your body.' : '',
     size: field('size').value ? '' : 'Pick a size, or "Not sure yet".'
-  };
+  }),
+  date: () => ({}),
+  contact: () => ({
+    name: field('name').value.trim().length < 2 ? 'Tell me your name.' : '',
+    contact: contactValue() ? '' : { whatsapp: 'Check the number. It needs the country code, like +353.', email: 'Check the email address.', instagram: 'Check the username.' }[field('channel').value]
+  })
+};
+/* Shows what is missing in the current step and goes to the first problem */
+function stepIsReady() {
+  const errors = CHECKS[step]();
   Object.entries(errors).forEach(([name, text]) => fail(name, text));
   const first = Object.keys(errors).find(name => errors[name]);
-  if (first) { (first === 'size' ? field('size')[0] : field(first)).focus(); return null; }
-  return {
-    p_name: v('name'), p_channel: channel, p_contact: contact, p_idea: v('idea'), p_placement: v('placement'),
-    p_size: field('size').value, p_cover_up: field('cover_up').checked, p_day: field('day').value || null,
-    p_trap: field('leave_empty').value
-  };
+  if (first) (field(first).length && !field(first).tagName ? field(first)[0] : field(first)).focus();
+  return !first;
 }
+const readForm = () => ({
+  p_name: field('name').value.trim(), p_channel: field('channel').value, p_contact: contactValue(), p_idea: field('idea').value.trim(),
+  p_placement: placement(), p_size: field('size').value, p_cover_up: field('cover_up').checked, p_day: pickedDay() || null,
+  p_trap: field('leave_empty').value
+});
 ['name', 'contact', 'idea', 'placement'].forEach(n => field(n).addEventListener('input', () => fail(n, '')));
 field('size').forEach(r => r.addEventListener('change', () => fail('size', '')));
 
 const PROBLEMS = {
   invalid: 'Something in the form was not accepted. Check the fields and try again.',
-  day_closed: 'That date was just taken. Pick another one and send again.',
+  day_closed: 'That date was just taken. Pick another one.',
   limit: 'Too many requests right now. Message me on WhatsApp instead.',
   blocked: 'This could not be sent. Message me on WhatsApp instead.'
 };
@@ -113,23 +163,30 @@ bookingForm.addEventListener('submit', async e => {
   e.preventDefault();
   if (sending) return;
   problem('');
+  if (!stepIsReady()) return;
+  const all = steps(), next = all[all.indexOf(step) + 1];
+  if (next) { showStep(next); return; }
   const data = readForm();
-  if (!data) return;
   const button = document.getElementById('booking-send');
   sending = true; button.disabled = true; button.textContent = 'Sending…';
   try {
     const answer = await sendBooking(data);
     if (answer === 'ok') bookingDone(data);
     else {
+      if (answer === 'day_closed') {
+        bookingForm.querySelector('[name=day]:checked').closest('label').remove();
+        bookingForm.querySelector('[name=day]').checked = true;
+        if (steps().includes('date')) showStep('date');
+      }
       problem(PROBLEMS[answer] || PROBLEMS.blocked);
-      if (answer === 'day_closed') { field('day').selectedOptions[0].remove(); field('day').value = ''; field('day').focus(); }
     }
   } catch { problem('It was not sent. Check your connection and try again.'); }
-  sending = false; button.disabled = false; button.textContent = 'Send request';
+  sending = false; button.disabled = false;
+  if (button.textContent === 'Sending…') button.textContent = 'Send request';
 });
 
 function bookingDone(data) {
-  const day = data.p_day ? field('day').selectedOptions[0].textContent : 'I am flexible';
+  const day = data.p_day ? dayName(data.p_day) : 'I am flexible';
   const summary = [
     `Hi Thiago! I'm ${data.p_name}. I just sent a request on your site.`, '',
     `Idea: ${data.p_idea}`, `Where: ${data.p_placement}`,
@@ -143,14 +200,17 @@ function bookingDone(data) {
   done.focus({ preventScroll: true });
   done.scrollIntoView({ block: 'center' });
   bookingForm.reset(); showChannel();
+  document.getElementById('other-place').hidden = true;
+  showStep('idea', false);
   track('booking_request', 'conversion', 'form');
 }
 document.getElementById('booking-again').addEventListener('click', async () => {
   document.getElementById('booking-done').hidden = true;
   bookingForm.hidden = false;
-  field('name').focus();
+  showStep('idea');
   await newTicket().catch(() => { ticket = ''; });
 });
 
 showChannel();
+showStep('idea', false);
 newTicket().then(() => { bookingForm.hidden = false; }).catch(() => {});

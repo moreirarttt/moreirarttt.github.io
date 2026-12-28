@@ -104,56 +104,93 @@
         <p class="lead">Tell me what you have in mind, where on your body and roughly what size.</p>
 
         <form class="booking" id="booking-form" novalidate hidden>
-          <div class="field">
-            <label for="b-name">Your name</label>
-            <input id="b-name" name="name" type="text" maxlength="80" autocomplete="name" aria-describedby="name-error">
-            <p class="field-error" id="name-error" hidden></p>
+          <div class="steps-bar">
+            <button type="button" class="text-button" id="step-back" hidden>Back</button>
+            <p id="step-count"></p>
+            <div class="steps-line" id="steps-line" aria-hidden="true"></div>
           </div>
-          <fieldset class="field">
-            <legend>Where should I reply?</legend>
-            <div class="choices">
-              <label><input type="radio" name="channel" value="whatsapp" checked><span>WhatsApp</span></label>
-              <label><input type="radio" name="channel" value="email"><span>Email</span></label>
-              <label><input type="radio" name="channel" value="instagram"><span>Instagram</span></label>
+
+          <div class="step" data-step="idea">
+            <h3 tabindex="-1" id="t-idea">What do you have in mind?</h3>
+            <div class="field">
+              <textarea id="b-idea" name="idea" rows="5" maxlength="1000" aria-labelledby="t-idea" aria-describedby="idea-hint idea-error"></textarea>
+              <p class="field-hint" id="idea-hint">What it shows, the style you like, colour or black. Links are fine.</p>
+              <p class="field-error" id="idea-error" hidden></p>
             </div>
-          </fieldset>
-          <div class="field">
-            <label for="b-contact" id="contact-label">Your WhatsApp number</label>
-            <input id="b-contact" name="contact" type="tel" maxlength="254" autocapitalize="none" spellcheck="false" aria-describedby="contact-hint contact-error">
-            <p class="field-hint" id="contact-hint"></p>
-            <p class="field-error" id="contact-error" hidden></p>
+            <label class="check"><input type="checkbox" name="cover_up"><span>It covers an old tattoo</span></label>
           </div>
-          <div class="field">
-            <label for="b-idea">Your idea</label>
-            <textarea id="b-idea" name="idea" rows="4" maxlength="1000" aria-describedby="idea-hint idea-error"></textarea>
-            <p class="field-hint" id="idea-hint">What it shows, the style you like, colour or black. Links are fine.</p>
-            <p class="field-error" id="idea-error" hidden></p>
-          </div>
-          <div class="field">
-            <label for="b-placement">Where on your body</label>
-            <input id="b-placement" name="placement" type="text" maxlength="80" autocomplete="off" aria-describedby="placement-hint placement-error">
-            <p class="field-hint" id="placement-hint">Forearm, back, left leg…</p>
-            <p class="field-error" id="placement-error" hidden></p>
-          </div>
-          <fieldset class="field" id="size-group" aria-describedby="size-error">
-            <legend>Rough size</legend>
-            <div class="choices">
-              <label><input type="radio" name="size" value="small"><span>Up to 10 cm</span></label>
-              <label><input type="radio" name="size" value="medium"><span>10 to 20 cm</span></label>
-              <label><input type="radio" name="size" value="large"><span>Over 20 cm</span></label>
-              <label><input type="radio" name="size" value="unsure"><span>Not sure yet</span></label>
+
+          <div class="step" data-step="body" hidden>
+            <h3 tabindex="-1" id="t-body">Where on your body?</h3>
+            <div class="field" id="place-group" role="group" aria-labelledby="t-body" aria-describedby="place-error">
+              <div class="choices">
+                <label><input type="radio" name="place" value="Forearm"><span>Forearm</span></label>
+                <label><input type="radio" name="place" value="Upper arm"><span>Upper arm</span></label>
+                <label><input type="radio" name="place" value="Hand"><span>Hand</span></label>
+                <label><input type="radio" name="place" value="Leg"><span>Leg</span></label>
+                <label><input type="radio" name="place" value="Back"><span>Back</span></label>
+                <label><input type="radio" name="place" value="Chest"><span>Chest</span></label>
+                <label><input type="radio" name="place" value="Ribs"><span>Ribs</span></label>
+                <label><input type="radio" name="place" value="Neck"><span>Neck</span></label>
+                <label><input type="radio" name="place" value="other"><span>Somewhere else</span></label>
+              </div>
+              <div class="other-place" id="other-place" hidden>
+                <label for="b-placement">Tell me where</label>
+                <input id="b-placement" name="placement" type="text" maxlength="80" autocomplete="off" aria-describedby="placement-error">
+                <p class="field-error" id="placement-error" hidden></p>
+              </div>
+              <p class="field-error" id="place-error" hidden></p>
             </div>
-            <p class="field-error" id="size-error" hidden></p>
-          </fieldset>
-          <label class="check"><input type="checkbox" name="cover_up"><span>It covers an old tattoo</span></label>
-          <div class="field">
-            <label for="b-day">When</label>
-            <select id="b-day" name="day"><option value="">I am flexible</option></select>
+            <fieldset class="field" id="size-group" aria-describedby="size-hint size-error">
+              <legend>Rough size</legend>
+              <div class="choices">
+                <label><input type="radio" name="size" value="small"><span>Up to 10 cm</span></label>
+                <label><input type="radio" name="size" value="medium"><span>10 to 20 cm</span></label>
+                <label><input type="radio" name="size" value="large"><span>Over 20 cm</span></label>
+                <label><input type="radio" name="size" value="unsure"><span>Not sure yet</span></label>
+              </div>
+              <p class="field-hint" id="size-hint">10 cm is about the width of your hand.</p>
+              <p class="field-error" id="size-error" hidden></p>
+            </fieldset>
           </div>
+
+          <div class="step" data-step="date" hidden>
+            <h3 tabindex="-1" id="t-date">When suits you?</h3>
+            <div class="field" role="group" aria-labelledby="t-date">
+              <div class="choices"><label><input type="radio" name="day" value="" checked><span>I am flexible</span></label></div>
+              <p class="or">or pick an open date</p>
+              <div class="choices day-choices" id="day-choices"></div>
+            </div>
+          </div>
+
+          <div class="step" data-step="contact" hidden>
+            <h3 tabindex="-1">Where do I reply?</h3>
+            <div class="field">
+              <label for="b-name">Your name</label>
+              <input id="b-name" name="name" type="text" maxlength="80" autocomplete="name" aria-describedby="name-error">
+              <p class="field-error" id="name-error" hidden></p>
+            </div>
+            <fieldset class="field">
+              <legend>Reply on</legend>
+              <div class="choices">
+                <label><input type="radio" name="channel" value="whatsapp" checked><span>WhatsApp</span></label>
+                <label><input type="radio" name="channel" value="email"><span>Email</span></label>
+                <label><input type="radio" name="channel" value="instagram"><span>Instagram</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="b-contact" id="contact-label">Your WhatsApp number</label>
+              <input id="b-contact" name="contact" type="tel" maxlength="254" autocapitalize="none" spellcheck="false" aria-describedby="contact-hint contact-error">
+              <p class="field-hint" id="contact-hint"></p>
+              <p class="field-error" id="contact-error" hidden></p>
+            </div>
+            <p class="summary" id="booking-summary"></p>
+          </div>
+
           <div class="trap" aria-hidden="true"><label>Leave this empty<input type="text" name="leave_empty" tabindex="-1" autocomplete="off"></label></div>
           <p class="booking-problem" id="booking-problem" role="alert" hidden></p>
-          <button class="button" id="booking-send">Send request</button>
-          <p class="field-hint">I only use this to answer you. Sending it does not confirm a booking.</p>
+          <button class="button" id="booking-send">Continue</button>
+          <p class="field-hint" id="booking-privacy" hidden>I only use this to answer you. Sending it does not confirm a booking.</p>
         </form>
 
         <div class="booking-done" id="booking-done" tabindex="-1" role="status" hidden>

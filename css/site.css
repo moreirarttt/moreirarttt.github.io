@@ -133,10 +133,9 @@ h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .booking { display: grid; gap: 24px; max-width: 520px; margin-top: 32px; }
 .field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .field > label, legend { display: block; padding: 0; margin-bottom: 8px; font-weight: 600; line-height: 1.4; }
-.booking input[type=text], .booking input[type=tel], .booking input[type=email], .booking textarea, .booking select { display: block; width: 100%; min-height: 52px; padding: 12px 14px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--ink); border-radius: 0; appearance: none; -webkit-appearance: none; transition: box-shadow .2s; }
+.booking input[type=text], .booking input[type=tel], .booking input[type=email], .booking textarea { display: block; width: 100%; min-height: 52px; padding: 12px 14px; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--ink); border-radius: 0; appearance: none; -webkit-appearance: none; transition: box-shadow .2s; }
 .booking textarea { resize: vertical; line-height: 1.5; }
-.booking select { padding-right: 44px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230a0a0a' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center / 22px no-repeat var(--paper); }
-.booking :is(input, textarea, select):focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--ink); }
+.booking :is(input, textarea):focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--ink); }
 .choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .choices label { position: relative; cursor: pointer; }
 .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -150,9 +149,25 @@ h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .field-hint:empty { display: none; }
 .field-error { margin-top: 6px; font-size: 15px; line-height: 1.4; font-weight: 600; }
 .field-error::before { content: '! '; }
-.booking [aria-invalid]:not(fieldset) { box-shadow: inset 0 0 0 2px var(--ink); }
+.booking [aria-invalid]:not(fieldset, [role=group]) { box-shadow: inset 0 0 0 2px var(--ink); }
 .booking-problem { padding: 12px 14px; background: var(--ink); color: var(--paper); }
 .booking .button { justify-self: start; justify-content: center; min-width: 200px; }
+.steps-bar { display: grid; grid-template: 44px 3px / 1fr auto; align-items: center; gap: 0 16px; }
+.steps-bar p { grid-area: 1 / 1; font-size: 15px; color: var(--muted); }
+.steps-bar .text-button { grid-area: 1 / 2; margin: 0; }
+.steps-line { grid-column: 1 / -1; display: flex; gap: 4px; }
+.steps-line i { flex: 1; height: 3px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 0 100% no-repeat var(--rule); }
+.steps-line .on { background-size: 100% 100%; }
+.step { display: grid; align-content: start; gap: 24px; min-height: 290px; }
+.step h3 { font: 400 1.5rem/1.3 var(--display); font-stretch: 115%; outline: 0; text-wrap: balance; }
+.step h3 + .field { margin-top: -4px; }
+.other-place { margin-top: 16px; }
+.other-place label { display: block; margin-bottom: 8px; font-weight: 600; }
+.or { margin: 16px 0 8px; color: var(--muted); }
+.day-choices { max-height: 236px; overflow-y: auto; padding: 1px; }
+.day-choices span { flex-direction: column; justify-content: space-between; width: 60px; min-height: 76px; padding: 9px 0 8px; font-size: 14px; line-height: 1; }
+.day-choices b { font-size: 1.3rem; font-weight: 650; }
+.summary { padding: 14px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
 .trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .booking-done { max-width: 520px; margin-top: 32px; padding: 28px 0 20px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); outline: 0; }
 .booking-done h3 { margin-bottom: 10px; font: 750 1.5rem/1.15 var(--display); font-stretch: 125%; letter-spacing: -.02em; overflow-wrap: anywhere; }
@@ -247,6 +262,11 @@ footer { color: var(--muted); padding: 24px var(--gutter); font-size: 14px; }
 .motion .in .bio-photo img { scale: 1; }
 .motion .contact div::before, .motion .contact div::after { transform: scaleX(0); transition: transform .9s var(--ease); }
 .motion .in .contact div::before, .motion .in .contact div::after { transform: none; }
+.motion .step { animation: step .45s var(--ease) both; --side: 24px; }
+.motion .step.from-left { --side: -24px; }
+@keyframes step { from { translate: var(--side) 0; opacity: 0; } }
+.motion .steps-line .on:last-of-type, .motion .steps-line .on:not(:has(+ .on)) { animation: line .5s var(--ease) both; }
+@keyframes line { from { background-size: 0 100%; } }
 .motion .viewer[open] :is(.thumbs, .viewer-bar) { animation: rise .45s .12s var(--ease) both; }
 
 @media (prefers-reduced-motion: reduce) {
