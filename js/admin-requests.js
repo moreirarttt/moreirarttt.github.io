@@ -1,4 +1,4 @@
-window.checkVersion?.('4');
+window.checkVersion?.('5');
 
 /* ── REQUESTS ────────────────────────────── */
 const STATUSES = { new: 'New', replied: 'Replied', booked: 'Booked', archived: 'Archived' };

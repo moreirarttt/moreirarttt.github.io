@@ -1,18 +1,19 @@
 /* GitHub keeps every file in cache for 10 minutes, each on its own clock. Right after a
    release a visitor can get the old page with new scripts, and it breaks. Every script says
-   its version here: if the page asked for another one, the page is loaded again, once. */
+   its version here: if the page asked for another one, the page is loaded again, once per page. */
 function checkVersion(version) {
   if (globalThis.reloading) throw new Error('Loading the page again');
   if (new URL(document.currentScript.src).searchParams.get('v') === version) return;
+  const key = `reloaded-for ${location.pathname}`;
   try {
-    if (sessionStorage.getItem('reloaded-for') === version) return;
-    sessionStorage.setItem('reloaded-for', version);
+    if (sessionStorage.getItem(key) === version) return;
+    sessionStorage.setItem(key, version);
   } catch { return; }   /* without storage it could reload forever */
   globalThis.reloading = true;
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('4');
+checkVersion('5');
 
 /* Shared by index.html and admin.html.
    The anon key is public by design: what protects the data is Row Level Security

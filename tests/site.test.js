@@ -125,10 +125,10 @@ test('changed scripts or styles get a new version before they are published', t 
 });
 
 test('an old page loads again only once', () => {
-  const visit = (asked, stored = {}, blocked = false) => {
+  const visit = (asked, stored = {}, blocked = false, pathname = '/') => {
     let reloads = 0, stopped = false;
     const storage = { getItem: k => { if (blocked) throw new Error('blocked'); return stored[k] ?? null; }, setItem: (k, v) => { stored[k] = v; } };
-    const context = { URL, sessionStorage: storage, location: { reload: () => { reloads++; } }, document: { currentScript: { src: `https://moreirart.com/js/site.js${asked}` } } };
+    const context = { URL, sessionStorage: storage, location: { pathname, reload: () => { reloads++; } }, document: { currentScript: { src: `https://moreirart.com/js/site.js${asked}` } } };
     vm.createContext(context);
     try { vm.runInContext(`${functionFrom('js/config.js', 'checkVersion')}\ncheckVersion('7')`, context); } catch { stopped = true; }
     /* The next scripts of a page that is on its way out must not run either. */
@@ -143,6 +143,9 @@ test('an old page loads again only once', () => {
     assert.deepEqual(visit(old, stored), same, `second visit with "${old}"`);
   }
   assert.deepEqual(visit('?v=6', {}, true), same, 'storage blocked');
+  const tab = {};
+  assert.deepEqual(visit('?v=6', tab), again);
+  assert.deepEqual(visit('?v=6', tab, false, '/admin.html'), again, 'another page in the same tab');
 });
 
 test('database calls give up, and send the right request', async () => {
