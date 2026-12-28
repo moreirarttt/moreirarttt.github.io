@@ -6,7 +6,7 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 
 - `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`, `js/booking.js`: site público
 - `book.html`, `js/book.js`: página só com o formulário, para usar em anúncios (https://moreirart.com/book). Não tem link no site e pede para o Google não listar. O formulário é uma cópia do `index.html`: mude nos dois, os testes avisam. Os pedidos chegam no painel com "From ad"
-- `privacy.html`, `js/consent.js`: aviso de privacidade e pergunta sobre cookies. O Analytics só carrega depois do aceite. Um serviço novo que receba dados do visitante precisa entrar no aviso
+- `privacy.html`, `js/consent.js`: aviso de privacidade e pergunta sobre cookies. O Analytics e o Pixel da Meta só carregam depois do aceite, e o "Lead" é contado na página de confirmação. Um serviço novo que receba dados do visitante precisa entrar no aviso
 - `thanks.html`, `js/thanks.js`: confirmação depois de enviar, para os dois formulários. O pedido fica só na aba (`sessionStorage`), nunca no endereço
 - `404.html`: aparece quando o endereço não existe
 - `admin.html`, `css/admin.css`: painel. `js/admin.js` tem a base (telas, menu, avisos), e cada parte tem seu arquivo: `admin-requests.js`, `admin-dates.js` (datas e mensagem), `admin-gallery.js` e `admin-login.js` (entrada e recuperação de senha, sempre o último)

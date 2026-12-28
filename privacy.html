@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src https://tweiotqxxgehsohrvquf.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com https://connect.facebook.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com https://*.google-analytics.com https://www.googletagmanager.com https://www.facebook.com; connect-src https://tweiotqxxgehsohrvquf.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Privacy and cookies | Moreirart</title>
   <meta name="description" content="What Moreirart does with the details you send, and which cookies the site uses.">
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=9">
+  <link rel="stylesheet" href="css/site.css?v=10">
 </head>
 <body>
 
@@ -37,7 +37,8 @@
       <li><strong>Follow-ups.</strong> I may write again about the idea you sent. The legal basis is my legitimate interest in finishing a conversation you started. I do not send promotions unless you agree to them first.</li>
       <li><strong>News.</strong> Only if you tick the box in the form: messages about open dates and new work. The legal basis is your consent. To stop, just reply and tell me, or write to the email above.</li>
       <li><strong>Protection against spam.</strong> When you send a request, your IP address is turned into a code that I cannot read, only to limit how many requests come from one place. The legal basis is my legitimate interest in keeping the form working.</li>
-      <li><strong>How the site is used.</strong> Only if you accept cookies: pages seen, buttons used, type of device and approximate location. The legal basis is your consent.</li>
+      <li><strong>Ads.</strong> Only if you accept all cookies: the pages you see and the fact that you sent a request, without your name, contact or idea. Meta uses this to tell me which ads work and to choose who sees them. The legal basis is your consent.</li>
+      <li><strong>How the site is used.</strong> Only if you accept statistics or all cookies: pages seen, buttons used, type of device and approximate location. The legal basis is your consent.</li>
     </ul>
     <p>You do not have to give me any of this, but I cannot answer a request without a name and a contact. Please leave out medical details: we can talk about those in person. No decision about you is made by a computer alone.</p>
 
@@ -48,6 +49,7 @@
       <li><strong>Resend</strong> sends the emails about your request: an alert to me and, if you ask for the reply by email, a confirmation to you. It gets your email address, your first name, where on your body, the size and the date, and keeps them for 30 days.</li>
       <li><strong>GitHub</strong> hosts the site, and <strong>Cloudinary</strong> may deliver some of the photos. Like any host, they receive your IP address.</li>
       <li><strong>Google</strong> delivers the fonts, so it receives your IP address. If you accept cookies, it also provides Google Analytics.</li>
+      <li><strong>Meta Platforms Ireland</strong> (Facebook and Instagram) receives the ads data above, your IP address and the type of browser, if you accept all cookies. Meta and I are jointly responsible for collecting it, and Meta alone for what it does next. See <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer">Meta's privacy policy</a>.</li>
       <li><strong>WhatsApp, Instagram or email</strong>, if that is how we talk. Their own privacy policies apply.</li>
       <li>The people who help me run the site and the studio, only when they need to see a request.</li>
     </ul>
@@ -66,17 +68,22 @@
     <p>If you are not happy with my answer, you can complain to the <a href="https://www.dataprotection.ie/" target="_blank" rel="noopener noreferrer">Data Protection Commission</a>, the Irish authority.</p>
 
     <h2 id="cookies">Cookies and storage</h2>
-    <p>Only if you accept:</p>
+    <p>Only if you accept statistics or all:</p>
     <ul>
       <li><strong>_ga</strong> and <strong>_ga_WR48F3PDGR</strong> (Google Analytics cookies): tell one browser from another, to count visits. Up to 6 months after your last visit.</li>
     </ul>
+    <p>Only if you accept all:</p>
+    <ul>
+      <li><strong>_fbp</strong> and <strong>_fbc</strong> (Meta cookies): tell one browser from another and link a visit to an ad. Up to 90 days.</li>
+      <li><strong>lastExternalReferrer</strong> and <strong>lastExternalReferrerTime</strong> (local storage, Meta): the site you came from. Until you reject or clear your browser.</li>
+    </ul>
     <p>Always, because the site needs them:</p>
     <ul>
-      <li><strong>cookie-choice</strong> (local storage): remembers your answer. I ask again after 6 months.</li>
+      <li><strong>cookie-choice-2</strong> (local storage): remembers your answer. I ask again after 6 months.</li>
       <li><strong>sent-request</strong> (session storage): keeps the request you just sent, to show it on the confirmation page. Gone when you close the tab.</li>
       <li><strong>reloaded-for</strong> (session storage): stops an outdated page from loading again more than once. Gone when you close the tab.</li>
     </ul>
-    <p>To change your mind, use "Cookie choices" at the bottom of any page. If you reject, the Google Analytics cookies are deleted.</p>
+    <p>To change your mind, use "Cookie choices" at the bottom of any page. If you reject, the Google and Meta cookies are deleted.</p>
   </main>
 
   <footer>
@@ -84,7 +91,7 @@
     <p class="footer-links"><a href="privacy.html">Privacy and cookies</a><button type="button" id="cookie-choices">Cookie choices</button></p>
   </footer>
 
-  <script src="js/config.js?v=9"></script>
-  <script src="js/consent.js?v=9"></script>
+  <script src="js/config.js?v=10"></script>
+  <script src="js/consent.js?v=10"></script>
 </body>
 </html>

@@ -174,13 +174,13 @@ test('database calls give up, and send the right request', async () => {
 
 test('analytics waits for consent', () => {
   for (const file of fs.readdirSync(path.join(root, 'js')).filter(f => f !== 'consent.js')) {
-    assert.ok(!read(`js/${file}`).includes('googletagmanager'), `js/${file} loads analytics by itself`);
+    assert.ok(!/googletagmanager|facebook/.test(read(`js/${file}`)), `js/${file} loads analytics or the pixel by itself`);
   }
   const start = (saved, leaving = false) => {
-    const asked = [], loaded = [], store = saved ? { 'cookie-choice': JSON.stringify(saved) } : {};
+    const asked = [], loaded = [], store = saved ? { 'cookie-choice-2': JSON.stringify(saved) } : {};
     const node = () => ({ setAttribute() {}, addEventListener() {}, append() {} });
     const context = {
-      leaving, location: { hostname: 'moreirart.com' }, localStorage: { getItem: k => store[k] ?? null },
+      leaving, location: { hostname: 'moreirart.com' }, localStorage: { getItem: k => store[k] ?? null, removeItem() {} },
       document: { cookie: '', createElement: node, getElementById: node, head: { append: s => loaded.push(s.src) }, body: { classList: { contains: () => false }, prepend: b => asked.push(b) } }
     };
     context.window = context;
@@ -190,7 +190,8 @@ test('analytics waits for consent', () => {
   const day = 24 * 60 * 60 * 1000, ago = days => Date.now() - days * day;
   assert.deepEqual(start(null), [1, 0], 'first visit');
   assert.deepEqual(start({ choice: 'reject', at: ago(1) }), [0, 0], 'rejected');
-  assert.deepEqual(start({ choice: 'accept', at: ago(1) }), [0, 1], 'accepted');
+  assert.deepEqual(start({ choice: 'accept', at: ago(1) }), [0, 2], 'accepted');
+  assert.deepEqual(start({ choice: 'stats', at: ago(1) }), [0, 1], 'statistics only');
   assert.deepEqual(start({ choice: 'accept', at: ago(200) }), [1, 0], 'accepted long ago');
   assert.deepEqual(start({ choice: 'yes', at: ago(1) }), [1, 0], 'unknown value');
   assert.deepEqual(start({ choice: 'accept', at: ago(1) }, true), [0, 0], 'password link');
