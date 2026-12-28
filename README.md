@@ -8,6 +8,7 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 - `admin.html`, `css/admin.css`: painel. `js/admin.js` tem a base (telas, menu, avisos), e cada parte tem seu arquivo: `admin-requests.js`, `admin-dates.js` (datas e mensagem), `admin-gallery.js` e `admin-login.js` (entrada e recuperação de senha, sempre o último)
 - `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular
 - `js/config.js`: endereço do Supabase e funções usadas pelas duas páginas
+- `supabase/tables.sql`: as três tabelas originais, só para recriar o banco do zero
 - `supabase/security.sql`: regras de acesso do banco, para rodar no SQL Editor
 - `supabase/bookings.sql`: formulário de pedidos (tabela, limites e validação). Rodar depois do `security.sql`. Sem ele, o formulário não aparece no site e o WhatsApp continua funcionando
 - `tests/`: testes das funções e dos arquivos que as páginas pedem

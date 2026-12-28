@@ -1,4 +1,4 @@
-window.checkVersion?.('5');
+window.checkVersion?.('6');
 
 /* GitHub Pages cannot send frame-ancestors, so refuse to run inside a frame. */
 if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('Framing is not allowed'); }
@@ -30,6 +30,13 @@ document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click'
 }));
 
 /* ── DATA ────────────────────────────────── */
+/* fetch that gives up, for signing in and for uploads. The database uses fetchJson. */
+function fetchWithin(seconds, url, options) {
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), seconds * 1000);
+  return fetch(url, { ...options, signal: stop.signal });
+}
+
 async function sbReq(path, opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) throw new Error('Your session ended. Sign in again.');

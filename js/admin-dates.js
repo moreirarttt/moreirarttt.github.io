@@ -1,4 +1,4 @@
-window.checkVersion?.('5');
+window.checkVersion?.('6');
 
 /* ── DATES ───────────────────────────────── */
 const today = new Date(); today.setHours(0, 0, 0, 0);

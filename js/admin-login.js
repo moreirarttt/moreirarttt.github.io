@@ -1,4 +1,4 @@
-window.checkVersion?.('5');
+window.checkVersion?.('6');
 
 /* Loaded last: once there is a session, it opens the panel that the other files draw. */
 
@@ -8,7 +8,12 @@ const linkError = linkParams.get('error_code');
 if (linkParams.get('type') === 'recovery' && linkParams.get('access_token')) sessionStorage.setItem('recovery', '1');
 if (linkError) history.replaceState(null, '', location.pathname);
 
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+if (!window.supabase) {
+  $('auth').hidden = false;
+  $('auth').append('The admin did not load. Check your connection and refresh the page.');
+  throw new Error('supabase-js did not load');
+}
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: (url, options) => fetchWithin(15, url, options) } });
 const MIN_PASSWORD = 10;
 
 /* ── SIGN IN ─────────────────────────────── */

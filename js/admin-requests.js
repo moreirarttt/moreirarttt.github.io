@@ -1,4 +1,4 @@
-window.checkVersion?.('5');
+window.checkVersion?.('6');
 
 /* ── REQUESTS ────────────────────────────── */
 const STATUSES = { new: 'New', replied: 'Replied', booked: 'Booked', archived: 'Archived' };
@@ -49,6 +49,7 @@ function renderRequests() {
 
   filterButtons($('req-filters'), reqFilter, key => { reqFilter = key; renderRequests(); }, key => key === 'new' ? waiting : 0);
   const shown = all.filter(r => r.status === reqFilter);
+  const focused = list.contains(document.activeElement) && document.activeElement.dataset.id;
   if (!shown.length || reqProblem) {
     const p = document.createElement('p');
     p.textContent = reqProblem ? 'The requests did not load. Check your connection and refresh the page.' : EMPTY[reqFilter];
@@ -58,6 +59,7 @@ function renderRequests() {
   if (shown.length) list.replaceChildren(...shown.map(r => {
     const el = document.createElement('button');
     el.className = 'req';
+    el.dataset.id = r.id;
     const make = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; x.textContent = text; return x; };
     const when = make('time', '', shortTime(r));
     when.dateTime = r.created_at;
@@ -66,6 +68,7 @@ function renderRequests() {
     el.addEventListener('click', () => { reqOpen = r.id; renderRequest(); $('req').showModal(); });
     return el;
   }));
+  if (focused) list.querySelector(`[data-id="${focused}"]`)?.focus();
 }
 
 /* The contact was typed by a stranger: only the expected formats become a link. */

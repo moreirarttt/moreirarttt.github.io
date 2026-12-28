@@ -1,4 +1,4 @@
-window.checkVersion?.('5');
+window.checkVersion?.('6');
 
 const CLOUDINARY_NAME = 'dvimfzimi';
 const CLOUDINARY_PRESET = 'moreirart';
@@ -151,7 +151,7 @@ async function handleFiles(files) {
       fd.append('file', file);
       fd.append('upload_preset', CLOUDINARY_PRESET);
       fd.append('folder', 'moreirart/gallery');
-      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`, { method: 'POST', body: fd });
+      const res = await fetchWithin(180, `https://api.cloudinary.com/v1_1/${CLOUDINARY_NAME}/image/upload`, { method: 'POST', body: fd });
       const up = await res.json();
       if (!res.ok || up.error) throw new Error(up.error?.message || 'upload refused');
       if (!safeImageUrl(up.secure_url)) throw new Error('unexpected image address');
@@ -161,7 +161,7 @@ async function handleFiles(files) {
         body: JSON.stringify({ cloudinary_id: up.public_id, url: up.secure_url, position, active: true })
       });
       images.push(row); saved++;
-    } catch (err) { problems.push(`${file.name}: ${err.message}`); }
+    } catch (err) { problems.push(`${file.name}: ${err.name === 'AbortError' ? 'took too long' : err.message}`); }
   }
   uploading = false;
   $('progress-bar').value = 100;
