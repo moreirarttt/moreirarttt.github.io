@@ -1,4 +1,4 @@
-window.checkVersion?.('8');
+window.checkVersion?.('9');
 
 /* ── DATES ───────────────────────────────── */
 const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -57,6 +57,8 @@ function renderMonth() {
   $('open-note').textContent = ahead <= 1
     ? 'Clients see this month on the site now.'
     : `Clients will see this month from ${MONTHS[from.getMonth()]} 1st.`;
+  const next = isoDate(new Date(today.getFullYear(), today.getMonth() + 2, 0));
+  $('no-dates').hidden = !datesReady || [...allDates].some(d => d >= todayStr && d <= next);
   $('open-list').replaceChildren(...open.map(ds => {
     const li = document.createElement('li');
     li.textContent = `${WEEKDAYS[toDate(ds).getDay()]} ${toDate(ds).getDate()}`;

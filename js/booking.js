@@ -1,4 +1,4 @@
-window.checkVersion?.('8');
+window.checkVersion?.('9');
 
 /* Booking request form. It stays hidden until the database hands out a pass,
    so if that fails the visitor simply sees the WhatsApp button.
@@ -31,7 +31,6 @@ function fillBookingDays(dates) {
   }));
   showStep(step, false);
 }
-const dayName = date => { const d = new Date(date + 'T12:00:00'); return `${d.toLocaleDateString('en-IE', { weekday: 'long' })}, ${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}`; };
 
 /* ── STEPS: easy questions first, personal details last ── */
 const STEP_NAMES = ['idea', 'body', 'date', 'contact'];
@@ -171,7 +170,7 @@ bookingForm.addEventListener('submit', async e => {
   sending = true; button.disabled = true; button.textContent = 'Sending…';
   try {
     const answer = await sendBooking(data);
-    if (answer === 'ok') bookingDone(data);
+    if (answer === 'ok') { bookingDone(data); return; }
     else {
       if (answer === 'day_closed') {
         bookingForm.querySelector('[name=day]:checked').closest('label').remove();
@@ -184,30 +183,16 @@ bookingForm.addEventListener('submit', async e => {
   if (button.textContent === 'Sending…') button.textContent = 'Send request';
 });
 
+/* The confirmation is its own page. What it shows stays in this tab, never in the address. */
 function bookingDone(data) {
-  const summary = [
-    `Hi Thiago! I'm ${data.p_name}. I just sent a request on your site.`, '',
-    `Idea: ${data.p_idea}`, `Where: ${data.p_placement}`,
-    `Size: ${BOOKING_SIZES[data.p_size]}${data.p_cover_up ? ', covers an old tattoo' : ''}`, data.p_day && `When: ${dayName(data.p_day)}`
-  ].filter(line => line !== null).join('\n');
-  document.getElementById('booking-done-title').textContent = `Got it, ${data.p_name.split(/\s/)[0]}.`;
-  document.getElementById('booking-done-text').textContent = `I will reply ${data.p_channel === 'email' ? 'by email to' : data.p_channel === 'whatsapp' ? 'on WhatsApp to' : 'on Instagram to'} ${data.p_channel === 'instagram' ? '@' : ''}${data.p_contact}.`;
-  document.getElementById('booking-done-wa').href = buildWhatsAppUrl(WA_NUMBER, summary);
-  const done = document.getElementById('booking-done');
-  bookingForm.hidden = true; done.hidden = false;
-  done.focus({ preventScroll: true });
-  done.scrollIntoView({ block: 'center' });
-  bookingForm.reset(); showChannel();
-  document.getElementById('other-place').hidden = true;
-  showStep('idea', false);
   track('booking_request', 'conversion', data.p_from_ad ? 'ad_form' : 'form');
+  const { p_name, p_channel, p_contact, p_idea, p_placement, p_size, p_cover_up, p_day, p_from_ad } = data;
+  try { sessionStorage.setItem('sent-request', JSON.stringify({ p_name, p_channel, p_contact, p_idea, p_placement, p_size, p_cover_up, p_day, p_from_ad })); } catch { /* the page has a general text */ }
+  bookingForm.reset();
+  location.assign('thanks.html');
 }
-document.getElementById('booking-again').addEventListener('click', async () => {
-  document.getElementById('booking-done').hidden = true;
-  bookingForm.hidden = false;
-  showStep('idea');
-  await newTicket().catch(() => { ticket = ''; });
-});
+/* Back from the confirmation: start clean, with a new pass. */
+addEventListener('pageshow', e => { if (e.persisted && sending) location.reload(); });
 
 showChannel();
 showStep('idea', false);

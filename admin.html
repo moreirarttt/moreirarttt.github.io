@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Familjen+Grotesk:wght@400..700&display=swap">
-  <link rel="stylesheet" href="css/admin.css?v=8">
+  <link rel="stylesheet" href="css/admin.css?v=9">
 </head>
 <body>
 
@@ -73,9 +73,9 @@
     <main class="body">
       <section id="tab-requests" aria-labelledby="requests-title" hidden>
         <div class="head"><h1 id="requests-title">Requests</h1></div>
-        <p class="hint">Sent from the form on your site. Tap one to read it and reply.</p>
+        <p class="hint">Sent from the form on your site or from your ad. Tap one to read it and reply.</p>
         <div class="filters" id="req-filters" role="group" aria-label="Show"></div>
-        <div class="req-list" id="req-list"></div>
+        <div class="req-list" id="req-list"><p>Loading requests…</p></div>
       </section>
 
       <section id="tab-dates" class="split" aria-labelledby="month-label">
@@ -94,6 +94,7 @@
         <div class="side">
           <h2 id="open-title"></h2>
           <p class="hint" id="open-note"></p>
+          <p class="no-dates" id="no-dates" hidden>Nothing is open this month or next, so the booking form does not ask for a date.</p>
           <ul class="open-list" id="open-list"></ul>
         </div>
       </section>
@@ -141,6 +142,7 @@
         <p class="hint">Signed in as <span id="user-email"></span></p>
         <div class="rows">
           <a href="index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v14h14v-4M13 5h6v6M19 5l-9 9"/></svg>View site</a>
+          <button id="copy-ad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h12v12H8zM16 8V4H4v12h4"/></svg>Copy the link for ads</button>
           <button id="change-pwd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Change password</button>
           <button id="logout"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg>Sign out</button>
         </div>
@@ -204,11 +206,11 @@
   <div id="toast" role="status"><span id="toast-text"></span><button id="toast-undo" hidden>Undo</button></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
-  <script src="js/config.js?v=8"></script>
-  <script src="js/admin.js?v=8"></script>
-  <script src="js/admin-requests.js?v=8"></script>
-  <script src="js/admin-dates.js?v=8"></script>
-  <script src="js/admin-gallery.js?v=8"></script>
-  <script src="js/admin-login.js?v=8"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/admin.js?v=9"></script>
+  <script src="js/admin-requests.js?v=9"></script>
+  <script src="js/admin-dates.js?v=9"></script>
+  <script src="js/admin-gallery.js?v=9"></script>
+  <script src="js/admin-login.js?v=9"></script>
 </body>
 </html>

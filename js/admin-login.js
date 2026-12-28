@@ -1,4 +1,4 @@
-window.checkVersion?.('8');
+window.checkVersion?.('9');
 
 /* Loaded last: once there is a session, it opens the panel that the other files draw. */
 
@@ -41,7 +41,17 @@ $('change-pwd').addEventListener('click', () => run($('change-pwd'), async () =>
   toast('We emailed you a link to change it');
 }));
 
-$('logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+$('logout').addEventListener('click', () => run($('logout'), async () => {
+  const { error } = await sb.auth.signOut();
+  if (error) throw new Error('You are still signed in. Check your connection and try again.');
+  sessionStorage.setItem('signed-out', '1');
+  location.reload();
+}));
+
+$('copy-ad').addEventListener('click', () => run($('copy-ad'), async () => {
+  try { await navigator.clipboard.writeText('https://moreirart.com/book'); } catch { throw new Error('Could not copy. The link is moreirart.com/book'); }
+  toast('Ad link copied');
+}));
 
 /* ── PASSWORD RESET ──────────────────────── */
 $('to-forgot').addEventListener('click', () => { $('forgot-email').value = $('email').value; showAuth('forgot-form'); });
@@ -128,5 +138,9 @@ sb.auth.onAuthStateChange((event, session) => {
     if (session) { $('reset-email').value = session.user.email; showAuth('reset-form'); }
     else { sessionStorage.removeItem('recovery'); showAuth('forgot-form'); say('forgot-error', 'That link is no longer valid. Ask for a new one.'); }
   } else if (session) showApp(session.user);
-  else showAuth('login-form');
+  else {
+    showAuth('login-form');
+    if (sessionStorage.getItem('signed-out')) say('login-notice', 'You are signed out.');
+  }
+  sessionStorage.removeItem('signed-out');
 })();

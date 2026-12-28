@@ -76,7 +76,7 @@ test('only our own images are accepted', () => {
 
 test('every local file the pages ask for exists', () => {
   const wanted = [];
-  for (const page of ['index.html', 'book.html', 'admin.html', 'privacy.html']) {
+  for (const page of ['index.html', 'book.html', 'thanks.html', 'admin.html', 'privacy.html', '404.html']) {
     for (const [, url] of read(page).matchAll(/\s(?:src|href|srcset)="([^"]+)"/g)) {
       if (!/^(https?:|mailto:|#|data:)/.test(url)) wanted.push([page, url.replace(/[?#].*$/, '')]);
     }
@@ -88,10 +88,9 @@ test('every local file the pages ask for exists', () => {
 
 test('the ad page has the same form as the site', () => {
   const part = (page, pattern) => read(page).match(pattern)?.[0];
-  for (const pattern of [/<form class="booking"[\s\S]*?<\/form>/, /<div class="booking-done"[\s\S]*?<\/div>/]) {
-    assert.ok(part('index.html', pattern));
-    assert.equal(part('book.html', pattern), part('index.html', pattern), 'copy the form from index.html to book.html');
-  }
+  const form = /<form class="booking"[\s\S]*?<\/form>/;
+  assert.ok(part('index.html', form));
+  assert.equal(part('book.html', form), part('index.html', form), 'copy the form from index.html to book.html');
 });
 
 test('every gallery photo has its two smaller versions', () => {
@@ -106,7 +105,7 @@ test('every gallery photo has its two smaller versions', () => {
 /* Every "?v=" in the pages and every version written in the scripts */
 function versions(readFile) {
   const found = [];
-  for (const page of ['index.html', 'book.html', 'admin.html', 'privacy.html']) {
+  for (const page of ['index.html', 'book.html', 'thanks.html', 'admin.html', 'privacy.html', '404.html']) {
     for (const [, file, v] of readFile(page).matchAll(/"((?:js|css)\/[\w.-]+)(?:\?v=(\d+))?"/g)) found.push([`${page} > ${file}`, v]);
   }
   /* head.js is the one that works with any page */

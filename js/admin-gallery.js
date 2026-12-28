@@ -1,4 +1,4 @@
-window.checkVersion?.('8');
+window.checkVersion?.('9');
 
 const CLOUDINARY_NAME = 'dvimfzimi';
 const CLOUDINARY_PRESET = 'moreirart';
@@ -101,7 +101,7 @@ $('del-confirm').addEventListener('click', () => run($('del-confirm'), async () 
   images = images.filter(x => x !== current);
   $('del').close(); renderGallery(); toast('Photo deleted');
 }));
-$('undo-order').addEventListener('click', () => run($('undo-order'), async () => { await loadGallery(); setOrderChanged(false); }));
+$('undo-order').addEventListener('click', () => run($('undo-order'), async () => { await loadGallery(); setOrderChanged(false); toast('Back to the saved order'); }));
 /* Only the photos that moved are saved. If some fail, Save again sends just those. */
 $('save-order').addEventListener('click', () => run($('save-order'), async () => {
   const results = await Promise.allSettled(images.map(async (img, i) => {

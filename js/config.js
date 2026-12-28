@@ -13,9 +13,9 @@ function checkVersion(version) {
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('8');
+checkVersion('9');
 
-/* Shared by index.html and admin.html.
+/* Shared by every page with scripts.
    The anon key is public by design: what protects the data is Row Level Security
    (see supabase/security.sql). Never put a service_role key in this repo. */
 const SUPABASE_URL = 'https://tweiotqxxgehsohrvquf.supabase.co';
@@ -60,6 +60,9 @@ function ordinal(n) {
   if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`;
   return n + (['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 }
+
+/* Friday, January 5th */
+const dayName = date => { const d = new Date(date + 'T12:00:00'); return `${d.toLocaleDateString('en-IE', { weekday: 'long' })}, ${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}`; };
 
 /* The text a client sends for a given date. Used by the site and by the admin preview. */
 function bookingText(template, date) {
