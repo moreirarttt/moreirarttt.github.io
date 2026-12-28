@@ -1,4 +1,4 @@
-window.checkVersion?.('12');
+window.checkVersion?.('13');
 
 const PLAIN_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you. Could you let me know how to move forward? Looking forward to it!";
 const FALLBACK_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => `assets/gallery/tattoo-${i}.jpg`);

@@ -1,4 +1,4 @@
-window.checkVersion?.('12');
+window.checkVersion?.('13');
 
 /* GitHub Pages cannot send frame-ancestors, so refuse to run inside a frame. */
 if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('Framing is not allowed'); }

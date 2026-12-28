@@ -235,12 +235,16 @@ footer { color: var(--muted); padding: 24px var(--gutter); font-size: 14px; }
   .hero-role p { max-width: none; font-size: 14px; }
   .styles { display: flex; justify-content: space-between; max-width: none; margin-top: 12px; padding: 12px 0; border: solid var(--ink); border-width: 1px 0; font-size: min(1.06rem, 4.4vw); }
   .styles li, .styles li:last-child { padding: 0; border: 0; }
-  .dates { grid-area: 3 / 1; justify-self: stretch; width: auto; padding: 22px 0 0; }
+  .dates { grid-area: 3 / 1; justify-self: stretch; width: auto; padding: 22px 0 0; text-align: center; }
   .dates-hint { margin-bottom: 10px; color: var(--ink); font-weight: 600; }
   .months { display: flex; gap: 20px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
   .month { flex: none; padding-bottom: 8px; }
+  /* Auto margins center the months, and still let a long row scroll from its first date. */
+  .month:first-child, .month[hidden] + .month { margin-left: auto; }
+  .month:last-child, .month:has(+ .month[hidden]) { margin-right: auto; }
   .month-name { font-size: 14px; font-weight: 400; color: var(--muted); margin-bottom: 6px; }
-  .month-days { flex-wrap: nowrap; }
+  .months:has(.day:nth-child(6)) .month-name { text-align: start; }
+  .month-days { flex-wrap: nowrap; justify-content: center; }
   .wall { --card-h: min(54svh, 92vw); }
   .wall-controls { gap: 8px; }
   .scrub { margin: 0; }
@@ -256,6 +260,7 @@ footer { color: var(--muted); padding: 24px var(--gutter); font-size: 14px; }
   .bookings { grid-template-columns: minmax(0, 1fr); }
   .bookings > h2, .bookings-main { grid-column: auto; }
   .bookings-side { grid-area: auto; position: static; margin-top: 24px; }
+  .side-wa { text-align: center; }
   .booking .button { width: 100%; }
 }
 
