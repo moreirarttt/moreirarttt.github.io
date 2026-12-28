@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const scripts = fs.readdirSync(path.join(__dirname, 'js')).map(f => `js/${f}`);
-const files = ['index.html', 'admin.html', 'privacy.html', ...scripts].map(f => path.join(__dirname, f));
+const files = ['index.html', 'book.html', 'admin.html', 'privacy.html', ...scripts].map(f => path.join(__dirname, f));
 const next = Number(fs.readFileSync(files[0], 'utf8').match(/js\/config\.js\?v=(\d+)/)[1]) + 1;
 for (const file of files) {
   const text = fs.readFileSync(file, 'utf8');

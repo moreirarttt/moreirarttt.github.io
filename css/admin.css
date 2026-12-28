@@ -75,6 +75,7 @@ svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; s
 .req span { grid-column: 1 / -1; }
 .req .req-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .req .req-meta { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+.ad-tag { display: inline-block; margin-right: 8px; padding: 0 8px; background: var(--ink); color: var(--paper); font-size: 13px; line-height: 22px; font-weight: 700; }
 .wide { overflow-y: auto; }
 #req-name { overflow-wrap: anywhere; font-size: 1.4rem; line-height: 1.25; }
 .req-idea { margin-top: 16px; font-size: 1.1rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }

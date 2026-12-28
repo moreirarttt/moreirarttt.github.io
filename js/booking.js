@@ -1,7 +1,8 @@
-window.checkVersion?.('7');
+window.checkVersion?.('8');
 
 /* Booking request form. It stays hidden until the database hands out a pass,
    so if that fails the visitor simply sees the WhatsApp button.
+   Used by index.html and by book.html, the page for ads.
    Checks here are for comfort only: the real ones are in supabase/bookings.sql. */
 const bookingForm = document.getElementById('booking-form');
 const field = name => bookingForm.elements[name];
@@ -16,7 +17,7 @@ const rpc = (name, body = {}) => askDatabase(`rpc/${name}`, body);
 const newTicket = async () => { ticket = await rpc('booking_ticket'); };
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
-/* Called by site.js with the open dates: one tile each, like the ones at the top of the page */
+/* Called by site.js and book.js with the open dates: one tile each, like the ones at the top of the page */
 function fillBookingDays(dates) {
   document.getElementById('day-choices').replaceChildren(...dates.map(({ date }) => {
     const d = new Date(date + 'T12:00:00');
@@ -50,7 +51,7 @@ function showStep(name, moveFocus = true) {
   document.getElementById('step-back').hidden = at === 0;
   document.getElementById('booking-send').textContent = last ? 'Send request' : 'Continue';
   document.getElementById('booking-privacy').hidden = !last;
-  if (last) document.getElementById('booking-summary').textContent = [placement(), BOOKING_SIZES[field('size').value], field('cover_up').checked && 'Cover-up', pickedDay() ? dayName(pickedDay()) : 'Flexible date'].filter(Boolean).join(' · ');
+  if (last) document.getElementById('booking-summary').textContent = [placement(), BOOKING_SIZES[field('size').value], field('cover_up').checked && 'Cover-up', pickedDay() && dayName(pickedDay())].filter(Boolean).join(' · ');
   if (!moveFocus) return;
   bookingForm.querySelector('.step:not([hidden]) h3').focus({ preventScroll: true });
   if (bookingForm.getBoundingClientRect().top < 72) bookingForm.scrollIntoView();
@@ -107,7 +108,7 @@ const CHECKS = {
     placement: field('place').value === 'other' && placement().length < 2 ? 'Tell me where on your body.' : '',
     size: field('size').value ? '' : 'Pick a size, or "Not sure yet".'
   }),
-  date: () => ({}),
+  date: () => ({ day: pickedDay() ? '' : 'Pick a date.' }),
   contact: () => ({
     name: field('name').value.trim().length < 2 ? 'Tell me your name.' : '',
     contact: contactValue() ? '' : { whatsapp: 'Check the number. It needs the country code, like +353.', email: 'Check the email address.', instagram: 'Check the username.' }[field('channel').value]
@@ -124,15 +125,17 @@ function stepIsReady() {
 const readForm = () => ({
   p_name: field('name').value.trim(), p_channel: field('channel').value, p_contact: contactValue(), p_idea: field('idea').value.trim(),
   p_placement: placement(), p_size: field('size').value, p_cover_up: field('cover_up').checked, p_day: pickedDay() || null,
-  p_trap: field('leave_empty').value
+  p_trap: field('leave_empty').value, p_news: field('news').checked,
+  p_from_ad: document.body.classList.contains('ad-page')
 });
 ['name', 'contact', 'idea', 'placement'].forEach(n => field(n).addEventListener('input', () => fail(n, '')));
 field('size').forEach(r => r.addEventListener('change', () => fail('size', '')));
+document.getElementById('day-choices').addEventListener('change', () => fail('day', ''));
 
 const PROBLEMS = {
   invalid: 'Something in the form was not accepted. Check the fields and try again.',
   day_closed: 'That date was just taken. Pick another one.',
-  no_days: 'That date was just taken and no other is open. You can still send it as flexible.',
+  no_days: 'That date was just taken and no other is open. You can still send your request without a date.',
   limit: 'Too many requests right now. Message me on WhatsApp instead.',
   blocked: 'This could not be sent. Message me on WhatsApp instead.'
 };
@@ -161,6 +164,8 @@ bookingForm.addEventListener('submit', async e => {
   if (!stepIsReady()) return;
   const all = steps(), next = all[all.indexOf(step) + 1];
   if (next) { showStep(next); return; }
+  /* The dates may arrive late, when the visitor is already past that step. */
+  if (all.includes('date') && !pickedDay()) { showStep('date'); return; }
   const data = readForm();
   const button = document.getElementById('booking-send');
   sending = true; button.disabled = true; button.textContent = 'Sending…';
@@ -170,7 +175,6 @@ bookingForm.addEventListener('submit', async e => {
     else {
       if (answer === 'day_closed') {
         bookingForm.querySelector('[name=day]:checked').closest('label').remove();
-        bookingForm.querySelector('[name=day]').checked = true;
         showStep(steps().includes('date') ? 'date' : 'contact');
       }
       problem(PROBLEMS[answer === 'day_closed' && step !== 'date' ? 'no_days' : answer] || PROBLEMS.blocked);
@@ -181,12 +185,11 @@ bookingForm.addEventListener('submit', async e => {
 });
 
 function bookingDone(data) {
-  const day = data.p_day ? dayName(data.p_day) : 'I am flexible';
   const summary = [
     `Hi Thiago! I'm ${data.p_name}. I just sent a request on your site.`, '',
     `Idea: ${data.p_idea}`, `Where: ${data.p_placement}`,
-    `Size: ${BOOKING_SIZES[data.p_size]}${data.p_cover_up ? ', covers an old tattoo' : ''}`, `When: ${day}`
-  ].join('\n');
+    `Size: ${BOOKING_SIZES[data.p_size]}${data.p_cover_up ? ', covers an old tattoo' : ''}`, data.p_day && `When: ${dayName(data.p_day)}`
+  ].filter(line => line !== null).join('\n');
   document.getElementById('booking-done-title').textContent = `Got it, ${data.p_name.split(/\s/)[0]}.`;
   document.getElementById('booking-done-text').textContent = `I will reply ${data.p_channel === 'email' ? 'by email to' : data.p_channel === 'whatsapp' ? 'on WhatsApp to' : 'on Instagram to'} ${data.p_channel === 'instagram' ? '@' : ''}${data.p_contact}.`;
   document.getElementById('booking-done-wa').href = buildWhatsAppUrl(WA_NUMBER, summary);
@@ -197,7 +200,7 @@ function bookingDone(data) {
   bookingForm.reset(); showChannel();
   document.getElementById('other-place').hidden = true;
   showStep('idea', false);
-  track('booking_request', 'conversion', 'form');
+  track('booking_request', 'conversion', data.p_from_ad ? 'ad_form' : 'form');
 }
 document.getElementById('booking-again').addEventListener('click', async () => {
   document.getElementById('booking-done').hidden = true;

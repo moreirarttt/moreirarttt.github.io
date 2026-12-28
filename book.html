@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src https://tweiotqxxgehsohrvquf.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Book your tattoo | Moreirart</title>
+  <script src="js/head.js?v=8"></script>
+
+  <!-- Page for ads: https://moreirart.com/book. No page links here and search engines are asked to skip it. -->
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Tell Thiago Moreira your tattoo idea. Appreciart IE, Ballsbridge, Dublin.">
+  <meta property="og:title" content="Book your tattoo | Moreirart">
+  <meta property="og:description" content="Tell me your idea and I will get back to you. Appreciart IE, Ballsbridge, Dublin.">
+  <meta property="og:url" content="https://moreirart.com/book">
+  <meta property="og:image" content="https://moreirart.com/assets/moreirart-profile.png">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/admin-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/site.css?v=8">
+</head>
+<body class="ad-page">
+
+  <main class="book">
+    <p class="book-name">Moreirart</p>
+    <h1>Book your tattoo</h1>
+    <p class="book-intro">I am Thiago, tattoo artist at Appreciart IE in Ballsbridge, Dublin. Tell me your idea and I will get back to you.</p>
+
+        <!-- The form and the thank-you below are the same as in index.html. Change both: npm test checks. -->
+        <form class="booking" id="booking-form" novalidate hidden>
+          <div class="steps-bar">
+            <button type="button" class="text-button" id="step-back" hidden>Back</button>
+            <p id="step-count"></p>
+            <div class="steps-line" id="steps-line" aria-hidden="true"></div>
+          </div>
+
+          <div class="step" data-step="idea">
+            <h3 tabindex="-1" id="t-idea">What do you have in mind?</h3>
+            <div class="field">
+              <textarea id="b-idea" name="idea" rows="5" maxlength="1000" aria-labelledby="t-idea" aria-describedby="idea-hint idea-error"></textarea>
+              <p class="field-hint" id="idea-hint">What it shows, the style you like, colour or black. Links are fine.</p>
+              <p class="field-error" id="idea-error" hidden></p>
+            </div>
+            <label class="check"><input type="checkbox" name="cover_up"><span>It covers an old tattoo</span></label>
+          </div>
+
+          <div class="step" data-step="body" hidden>
+            <h3 tabindex="-1" id="t-body">Where on your body?</h3>
+            <div class="field" id="place-group" role="group" aria-labelledby="t-body" aria-describedby="place-error">
+              <div class="choices">
+                <label><input type="radio" name="place" value="Forearm"><span>Forearm</span></label>
+                <label><input type="radio" name="place" value="Upper arm"><span>Upper arm</span></label>
+                <label><input type="radio" name="place" value="Hand"><span>Hand</span></label>
+                <label><input type="radio" name="place" value="Leg"><span>Leg</span></label>
+                <label><input type="radio" name="place" value="Back"><span>Back</span></label>
+                <label><input type="radio" name="place" value="Chest"><span>Chest</span></label>
+                <label><input type="radio" name="place" value="Ribs"><span>Ribs</span></label>
+                <label><input type="radio" name="place" value="Neck"><span>Neck</span></label>
+                <label><input type="radio" name="place" value="other"><span>Somewhere else</span></label>
+              </div>
+              <div class="other-place" id="other-place" hidden>
+                <label for="b-placement">Tell me where</label>
+                <input id="b-placement" name="placement" type="text" maxlength="80" autocomplete="off" aria-describedby="placement-error">
+                <p class="field-error" id="placement-error" hidden></p>
+              </div>
+              <p class="field-error" id="place-error" hidden></p>
+            </div>
+            <fieldset class="field" id="size-group" aria-describedby="size-hint size-error">
+              <legend>Rough size</legend>
+              <div class="choices">
+                <label><input type="radio" name="size" value="small"><span>Up to 10 cm</span></label>
+                <label><input type="radio" name="size" value="medium"><span>10 to 20 cm</span></label>
+                <label><input type="radio" name="size" value="large"><span>Over 20 cm</span></label>
+                <label><input type="radio" name="size" value="unsure"><span>Not sure yet</span></label>
+              </div>
+              <p class="field-hint" id="size-hint">10 cm is about the width of your hand.</p>
+              <p class="field-error" id="size-error" hidden></p>
+            </fieldset>
+          </div>
+
+          <div class="step" data-step="date" hidden>
+            <h3 tabindex="-1" id="t-date">Pick an open date</h3>
+            <div class="field" id="day-group" role="group" aria-labelledby="t-date" aria-describedby="day-error">
+              <div class="choices day-choices" id="day-choices"></div>
+              <p class="field-error" id="day-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="step" data-step="contact" hidden>
+            <h3 tabindex="-1">Where do I reply?</h3>
+            <div class="field">
+              <label for="b-name">Your name</label>
+              <input id="b-name" name="name" type="text" maxlength="80" autocomplete="name" aria-describedby="name-error">
+              <p class="field-error" id="name-error" hidden></p>
+            </div>
+            <fieldset class="field">
+              <legend>Reply on</legend>
+              <div class="choices">
+                <label><input type="radio" name="channel" value="whatsapp" checked><span>WhatsApp</span></label>
+                <label><input type="radio" name="channel" value="email"><span>Email</span></label>
+                <label><input type="radio" name="channel" value="instagram"><span>Instagram</span></label>
+              </div>
+            </fieldset>
+            <div class="field">
+              <label for="b-contact" id="contact-label">Your WhatsApp number</label>
+              <input id="b-contact" name="contact" type="tel" maxlength="254" autocapitalize="none" spellcheck="false" aria-describedby="contact-hint contact-error">
+              <p class="field-hint" id="contact-hint"></p>
+              <p class="field-error" id="contact-error" hidden></p>
+            </div>
+            <label class="check"><input type="checkbox" name="news"><span>Yes, send me news about open dates and new work (optional)</span></label>
+            <p class="summary" id="booking-summary"></p>
+          </div>
+
+          <div class="trap" aria-hidden="true"><label>Leave this empty<input type="text" name="leave_empty" tabindex="-1" autocomplete="off"></label></div>
+          <p class="booking-problem" id="booking-problem" role="alert" hidden></p>
+          <button class="button" id="booking-send">Continue</button>
+          <p class="field-hint" id="booking-privacy" hidden>I use this to answer you and follow up on your idea. Sending it does not confirm a booking. <a href="privacy.html" target="_blank" rel="noopener">How I look after your details</a></p>
+        </form>
+
+        <div class="booking-done" id="booking-done" tabindex="-1" role="status" hidden>
+          <h3 id="booking-done-title"></h3>
+          <p id="booking-done-text"></p>
+          <p>Have reference photos? Send them to me on WhatsApp.</p>
+          <a class="button" id="booking-done-wa" target="_blank" rel="noopener noreferrer"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Send photos on WhatsApp</a>
+          <button type="button" class="text-button" id="booking-again">Send another request</button>
+        </div>
+
+    <!-- Shown by site.css when the form is not there or could not be sent -->
+    <a class="button outline book-wa" href="https://wa.me/353838257351?text=Hi%20Thiago%21%20I%27d%20love%20to%20book%20a%20tattoo%20session%20with%20you." target="_blank" rel="noopener noreferrer"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Message me on WhatsApp</a>
+  </main>
+
+  <footer>
+    <p>© Moreirart. Thiago Moreira, 120 Baggot Lane, Ballsbridge, Dublin, D04 WK59, Ireland.</p>
+    <p class="footer-links"><a href="privacy.html">Privacy and cookies</a><button type="button" id="cookie-choices">Cookie choices</button></p>
+  </footer>
+
+  <script src="js/config.js?v=8"></script>
+  <script src="js/consent.js?v=8"></script>
+  <script src="js/booking.js?v=8"></script>
+  <script src="js/book.js?v=8"></script>
+</body>
+</html>

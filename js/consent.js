@@ -1,4 +1,4 @@
-window.checkVersion?.('7');
+window.checkVersion?.('8');
 
 /* Cookies: nothing from Google Analytics is loaded or stored until the visitor accepts.
    The choice is asked again after 6 months, and "Cookie choices" in the footer changes it. */
@@ -64,7 +64,8 @@ window.checkVersion?.('7');
       }
       box.append(text, buttons);
     }
-    document.body.prepend(box);
+    /* On the ad page it goes below the form, so it never covers the button. */
+    if (document.body.classList.contains('ad-page')) document.body.append(box); else document.body.prepend(box);
   }
 
   document.getElementById('cookie-choices').addEventListener('click', () => { ask(); box.focus(); });

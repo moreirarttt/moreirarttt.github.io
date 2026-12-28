@@ -5,6 +5,7 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 ## Arquivos
 
 - `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`, `js/booking.js`: site público
+- `book.html`, `js/book.js`: página só com o formulário, para usar em anúncios (https://moreirart.com/book). Não tem link no site e pede para o Google não listar. O formulário é uma cópia do `index.html`: mude nos dois, os testes avisam. Os pedidos chegam no painel com "From ad"
 - `privacy.html`, `js/consent.js`: aviso de privacidade e pergunta sobre cookies. O Analytics só carrega depois do aceite. Um serviço novo que receba dados do visitante precisa entrar no aviso
 - `admin.html`, `css/admin.css`: painel. `js/admin.js` tem a base (telas, menu, avisos), e cada parte tem seu arquivo: `admin-requests.js`, `admin-dates.js` (datas e mensagem), `admin-gallery.js` e `admin-login.js` (entrada e recuperação de senha, sempre o último)
 - `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular

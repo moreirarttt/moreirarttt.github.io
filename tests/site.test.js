@@ -76,7 +76,7 @@ test('only our own images are accepted', () => {
 
 test('every local file the pages ask for exists', () => {
   const wanted = [];
-  for (const page of ['index.html', 'admin.html', 'privacy.html']) {
+  for (const page of ['index.html', 'book.html', 'admin.html', 'privacy.html']) {
     for (const [, url] of read(page).matchAll(/\s(?:src|href|srcset)="([^"]+)"/g)) {
       if (!/^(https?:|mailto:|#|data:)/.test(url)) wanted.push([page, url.replace(/[?#].*$/, '')]);
     }
@@ -84,6 +84,14 @@ test('every local file the pages ask for exists', () => {
   for (const icon of JSON.parse(read('admin.webmanifest')).icons) wanted.push(['admin.webmanifest', icon.src]);
   assert.ok(wanted.length > 15, 'the search found too few files');
   for (const [page, file] of wanted) assert.ok(fs.existsSync(path.join(root, file)), `${page} asks for ${file}`);
+});
+
+test('the ad page has the same form as the site', () => {
+  const part = (page, pattern) => read(page).match(pattern)?.[0];
+  for (const pattern of [/<form class="booking"[\s\S]*?<\/form>/, /<div class="booking-done"[\s\S]*?<\/div>/]) {
+    assert.ok(part('index.html', pattern));
+    assert.equal(part('book.html', pattern), part('index.html', pattern), 'copy the form from index.html to book.html');
+  }
 });
 
 test('every gallery photo has its two smaller versions', () => {
@@ -98,7 +106,7 @@ test('every gallery photo has its two smaller versions', () => {
 /* Every "?v=" in the pages and every version written in the scripts */
 function versions(readFile) {
   const found = [];
-  for (const page of ['index.html', 'admin.html', 'privacy.html']) {
+  for (const page of ['index.html', 'book.html', 'admin.html', 'privacy.html']) {
     for (const [, file, v] of readFile(page).matchAll(/"((?:js|css)\/[\w.-]+)(?:\?v=(\d+))?"/g)) found.push([`${page} > ${file}`, v]);
   }
   /* head.js is the one that works with any page */
@@ -174,7 +182,7 @@ test('analytics waits for consent', () => {
     const node = () => ({ setAttribute() {}, addEventListener() {}, append() {} });
     const context = {
       leaving, location: { hostname: 'moreirart.com' }, localStorage: { getItem: k => store[k] ?? null },
-      document: { cookie: '', createElement: node, getElementById: node, head: { append: s => loaded.push(s.src) }, body: { prepend: b => asked.push(b) } }
+      document: { cookie: '', createElement: node, getElementById: node, head: { append: s => loaded.push(s.src) }, body: { classList: { contains: () => false }, prepend: b => asked.push(b) } }
     };
     context.window = context;
     vm.runInNewContext(read('js/consent.js'), context);

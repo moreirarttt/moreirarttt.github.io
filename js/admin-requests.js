@@ -1,4 +1,4 @@
-window.checkVersion?.('7');
+window.checkVersion?.('8');
 
 /* ── REQUESTS ────────────────────────────── */
 const STATUSES = { new: 'New', replied: 'Replied', booked: 'Booked', archived: 'Archived' };
@@ -21,7 +21,7 @@ function shortTime(r) {
     ? sentAt(r).toLocaleTimeString('en-IE', { ...STUDIO_TIME, hour: '2-digit', minute: '2-digit' })
     : sentAt(r).toLocaleDateString('en-IE', { ...STUDIO_TIME, day: 'numeric', month: 'short' });
 }
-const requestDay = r => r.day ? `${WEEKDAYS[toDate(r.day).getDay()]}, ${longDate(r.day)}` : 'Flexible';
+const requestDay = r => r.day ? `${WEEKDAYS[toDate(r.day).getDay()]}, ${longDate(r.day)}` : 'No date picked';
 
 function filterButtons(box, active, onPick, count) {
   const focused = box.contains(document.activeElement) && document.activeElement.dataset.key;
@@ -63,8 +63,9 @@ function renderRequests() {
     const make = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; x.textContent = text; return x; };
     const when = make('time', '', shortTime(r));
     when.dateTime = r.created_at;
-    el.append(make('strong', '', r.name), when, make('span', 'req-text', r.idea),
-      make('span', 'req-meta', [r.placement, BOOKING_SIZES[r.size], r.cover_up && 'Cover-up', r.day && longDate(r.day)].filter(Boolean).join(' · ')));
+    const meta = make('span', 'req-meta', [r.placement, BOOKING_SIZES[r.size], r.cover_up && 'Cover-up', r.day && longDate(r.day), r.news && 'News ok'].filter(Boolean).join(' · '));
+    if (r.from_ad) meta.prepend(make('b', 'ad-tag', 'From ad'));
+    el.append(make('strong', '', r.name), when, make('span', 'req-text', r.idea), meta);
     el.addEventListener('click', () => { reqOpen = r.id; renderRequest(); $('req').showModal(); });
     return el;
   }));
@@ -89,7 +90,9 @@ function renderRequest() {
   const channel = { whatsapp: 'WhatsApp', email: 'Email', instagram: 'Instagram' }[r.channel];
   $('req-facts').replaceChildren(...[
     ['Where', r.placement], ['Size', BOOKING_SIZES[r.size]], ['Cover-up', r.cover_up ? 'Yes, over an old tattoo' : 'No'],
-    ['When', requestDay(r)], [channel, (r.channel === 'instagram' ? '@' : '') + r.contact]
+    ['When', requestDay(r)], [channel, (r.channel === 'instagram' ? '@' : '') + r.contact],
+    ['Came from', r.from_ad ? 'Your ad' : 'Your site'],
+    ['News', r.news ? 'Yes, they agreed to get news' : 'No, write only about this request']
   ].map(([label, value]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = label; dd.textContent = value;
@@ -100,6 +103,7 @@ function renderRequest() {
   if (link) $('req-reply').href = link;
   $('req-reply').textContent = r.channel === 'instagram' ? 'Open their Instagram' : `Reply ${r.channel === 'email' ? 'by email' : 'on WhatsApp'}`;
   filterButtons($('req-status'), r.status, key => setStatus(r.id, key));
+  $('req-news').hidden = !r.news;
   $('req-day').hidden = !(r.status === 'booked' && r.day && r.day >= todayStr && allDates.has(r.day));
   if (r.day) $('req-day').querySelector('span').textContent = `Close ${longDate(r.day)} on the site`;
 }
@@ -120,6 +124,13 @@ async function setStatus(id, status, undoing = false) {
 $('req-reply').addEventListener('click', () => { const r = openRequest(); if (r.status === 'new') setStatus(r.id, 'replied'); });
 $('req-close').addEventListener('click', () => $('req').close());
 $('req-day').addEventListener('click', () => run($('req-day'), async () => { await toggleDate(openRequest().day); renderRequest(); }));
+/* Whoever asks to stop must stop getting news. Only the person can agree again, in the form. */
+$('req-news').addEventListener('click', () => run($('req-news'), async () => {
+  const r = openRequest();
+  await sbReq(`booking_requests?id=eq.${r.id}`, { method: 'PATCH', body: JSON.stringify({ news: false }) });
+  r.news = false;
+  renderRequests(); renderRequest(); toast('No more news for this person');
+}));
 $('req-delete').addEventListener('click', () => { $('req').close(); $('req-del').showModal(); });
 $('req-del-cancel').addEventListener('click', () => $('req-del').close());
 $('req-del-confirm').addEventListener('click', () => run($('req-del-confirm'), async () => {

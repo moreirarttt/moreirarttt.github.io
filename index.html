@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src https://tweiotqxxgehsohrvquf.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Moreirart | Contemporary Tattoo Artist in Dublin</title>
-  <script src="js/head.js?v=7"></script>
+  <script src="js/head.js?v=8"></script>
 
   <meta name="description" content="Moreirart, contemporary tattoo artist at Appreciart IE in Ballsbridge, Dublin. Negative Light, Paletting and Abstract tattoos. See the work and book a date.">
   <meta name="author" content="Moreirart">
@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,400..800&family=Familjen+Grotesk:wght@400..700&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=7">
+  <link rel="stylesheet" href="css/site.css?v=8">
 </head>
 <body>
 
@@ -155,11 +155,10 @@
           </div>
 
           <div class="step" data-step="date" hidden>
-            <h3 tabindex="-1" id="t-date">When suits you?</h3>
-            <div class="field" role="group" aria-labelledby="t-date">
-              <div class="choices"><label><input type="radio" name="day" value="" checked><span>I am flexible</span></label></div>
-              <p class="or">or pick an open date</p>
+            <h3 tabindex="-1" id="t-date">Pick an open date</h3>
+            <div class="field" id="day-group" role="group" aria-labelledby="t-date" aria-describedby="day-error">
               <div class="choices day-choices" id="day-choices"></div>
+              <p class="field-error" id="day-error" hidden></p>
             </div>
           </div>
 
@@ -184,6 +183,7 @@
               <p class="field-hint" id="contact-hint"></p>
               <p class="field-error" id="contact-error" hidden></p>
             </div>
+            <label class="check"><input type="checkbox" name="news"><span>Yes, send me news about open dates and new work (optional)</span></label>
             <p class="summary" id="booking-summary"></p>
           </div>
 
@@ -229,10 +229,10 @@
     </div>
   </dialog>
 
-  <script src="js/config.js?v=7"></script>
-  <script src="js/consent.js?v=7"></script>
-  <script src="js/gallery.js?v=7"></script>
-  <script src="js/booking.js?v=7"></script>
-  <script src="js/site.js?v=7"></script>
+  <script src="js/config.js?v=8"></script>
+  <script src="js/consent.js?v=8"></script>
+  <script src="js/gallery.js?v=8"></script>
+  <script src="js/booking.js?v=8"></script>
+  <script src="js/site.js?v=8"></script>
 </body>
 </html>
