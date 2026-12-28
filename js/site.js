@@ -50,7 +50,8 @@ async function loadAvail() {
       const name = MONTHS[months[i].m];
       block.querySelector('.month-name').textContent = name;
       if (!dates.length) {
-        if (i === 0) note(row, 'Nothing open right now.');
+        if (i === 0 && !res1.length) note(row, 'Nothing open right now.');
+        else block.hidden = true;
         return;
       }
       row.replaceChildren(...dates.map(({ date }) => {

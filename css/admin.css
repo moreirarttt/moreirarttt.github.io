@@ -104,6 +104,8 @@ textarea { display: block; resize: vertical; margin: 16px 0 12px; line-height: 1
 .rows > :last-child { border-bottom: 1px solid var(--rule); }
 .rows > :hover:not(:disabled) { background: var(--soft); }
 
+html:has(dialog[open]) { overflow: hidden; }
+
 /* Sheets: from the bottom on phones, centred on desktop */
 .box { width: 100%; max-width: none; max-height: 92dvh; margin: auto 0 0; padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 18px 18px 0 0; color: var(--ink); }
 .box::backdrop { background: rgb(0 0 0 / .7); }

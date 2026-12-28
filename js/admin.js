@@ -159,13 +159,14 @@ sb.auth.onAuthStateChange((event, session) => {
 async function sbReq(path, opts = {}) {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) throw new Error('Your session ended. Sign in again.');
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+  let r;
+  try { r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     ...opts,
     headers: {
       apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`,
       'Content-Type': 'application/json', Prefer: 'return=representation', ...opts.headers
     }
-  });
+  }); } catch { throw new Error('No connection. Check your internet and try again.'); }
   if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'This account is not allowed to do that.' : 'The change was not saved. Try again.');
   const rows = r.status === 204 ? [] : await r.json();
   /* A write blocked by the database answers 200 with no rows. */
@@ -185,6 +186,7 @@ async function init() {
   showTab();
   await run(null, loadAllDates);
   renderMonth();
+  if (!datesReady) $('open-title').textContent = 'The dates did not load. Refresh the page.';
   await run(null, loadMessage);
 }
 
@@ -209,12 +211,14 @@ const todayStr = isoDate(today);
 let viewYear = today.getFullYear(), viewMonth = today.getMonth();
 let allDates = new Set();
 const saving = new Set();
+let datesReady = false;
 
 const toDate = ds => new Date(ds + 'T12:00:00');
 const longDate = ds => { const d = toDate(ds); return `${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}`; };
 
 async function loadAllDates() {
   allDates = new Set((await sbReq('availability?select=date&order=date.asc')).map(r => r.date));
+  datesReady = true;
 }
 
 function changeMonth(dir) {
@@ -241,7 +245,7 @@ function renderMonth() {
     const el = document.createElement('button');
     el.textContent = d;
     el.dataset.date = ds;
-    el.disabled = past;
+    el.disabled = past || !datesReady;
     if (ds === todayStr) el.className = 'today';
     el.setAttribute('aria-pressed', on);
     el.setAttribute('aria-busy', saving.has(ds));
@@ -253,7 +257,7 @@ function renderMonth() {
   if (focused) $('cal-grid').querySelector(`[data-date="${focused}"]`)?.focus();
 
   const name = MONTHS[viewMonth];
-  $('open-title').textContent = open.length ? `${open.length} open in ${name}` : `Nothing open in ${name}`;
+  $('open-title').textContent = !datesReady ? 'Loading dates…' : open.length ? `${open.length} open in ${name}` : `Nothing open in ${name}`;
   const from = new Date(viewYear, viewMonth - 1, 1);
   $('open-note').textContent = ahead <= 1
     ? 'Clients see this month on the site now.'
@@ -289,6 +293,12 @@ async function toggleDate(ds, undoing = false) {
   saving.delete(ds);
   renderMonth();
 }
+
+/* Left open on a phone, the app would keep yesterday's calendar. */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || $('app').hidden || isoDate(new Date()) === todayStr) return;
+  if (!document.querySelector('.unsaved')) location.reload();
+});
 
 /* ── MESSAGE ─────────────────────────────── */
 let savedMessage = '';

@@ -30,7 +30,7 @@ function initGallery(urls) {
   let pos = 0, vel = 0, target = null;      /* position in cards */
   let dragging = false, moved = 0, lastX = 0, lastT = 0;
   let playing = !reduced.matches, hover = false, visible = false;
-  let step = 1, frame = 0, prevT = 0, shown = -1;
+  let settle = 0, step = 1, frame = 0, prevT = 0, shown = -1;
 
   function measure() { step = cards[0].card.offsetWidth * 1.06; draw(); }
 
@@ -118,10 +118,12 @@ function initGallery(urls) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     target = null; vel = 0; pos += e.deltaX / step;
+    clearTimeout(settle);
+    settle = setTimeout(() => { if (!dragging && target === null) target = Math.round(pos); }, 140);
   }, { passive: false });
 
-  wall.addEventListener('mouseenter', () => { hover = true; });
-  wall.addEventListener('mouseleave', () => { hover = false; });
+  wall.addEventListener('pointerenter', e => { hover = e.pointerType === 'mouse'; });
+  wall.addEventListener('pointerleave', () => { hover = false; });
   wall.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
@@ -184,8 +186,8 @@ function initGallery(urls) {
     $('viewer-thumbs').appendChild(b);
     return { b, img };
   });
-  function show(i) {
-    at = mod(i, n);
+  function show(next) {
+    at = mod(next, n);
     thumbs.forEach(({ b, img }, k) => {
       if (!img.src) setImage(img, urls[k], 800);
       if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
@@ -194,7 +196,10 @@ function initGallery(urls) {
     strip.scrollLeft = b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2;
     scale = 1; tx = ty = 0;
     big.alt = label(at);
-    setImage(big, urls[at], 1600);
+    const i = at, large = new Image();
+    setImage(big, urls[i], 800);
+    large.onload = () => { if (at === i) { big.onerror = null; big.src = large.src; } };
+    large.src = sizedImage(urls[i], 1600);
     $('viewer-count').textContent = `${at + 1} of ${n}`;
     paint();
   }
