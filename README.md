@@ -23,16 +23,18 @@ Abra http://localhost:4173. As datas, a galeria e os pedidos usam o Supabase rea
 ## Publicar
 
 ```bash
+npm run bump   # só se mudou algo em js/ ou css/
 npm test
 git add -A
 git commit -m "Descreva a mudança"
 git push origin main
 ```
 
-Cada push na `main` atualiza https://moreirart.com em cerca de um minuto. Depois, confira no celular e no computador: galeria, datas, formulário, botão do WhatsApp e login em https://moreirart.com/admin.html. Se a mudança não aparecer, espere 10 minutos (cache do GitHub) e recarregue.
+Cada push na `main` atualiza https://moreirart.com em cerca de um minuto. Depois, confira no celular e no computador: galeria, datas, formulário, botão do WhatsApp e login em https://moreirart.com/admin.html.
 
 ## Cuidados
 
+- O GitHub guarda cada arquivo em cache por 10 minutos. O `?v=` nos links e o `checkVersion` nos scripts evitam misturar arquivos antigos e novos. Ao mudar JS ou CSS, rode `npm run bump`; os testes avisam se faltar.
 - Nunca coloque a chave `service_role` nem o e-mail do admin no repositório, que é público.
 - As duas páginas têm uma Content-Security-Policy no `<head>`. Um serviço novo (fonte, script, imagem) só funciona depois de liberado ali.
 - Para trocar a versão do `supabase-js`, troque também o `integrity` no `admin.html`.

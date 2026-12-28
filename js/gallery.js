@@ -1,3 +1,5 @@
+window.checkVersion?.('1');
+
 /* Curved gallery wall: endless loop, drag with inertia, keyboard, slow drift, and a full-size viewer with zoom. */
 function initGallery(urls) {
   const $ = id => document.getElementById(id);

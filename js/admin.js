@@ -1,3 +1,5 @@
+window.checkVersion?.('1');
+
 /* Must run before the client is created: it reads and clears the address. */
 const linkParams = new URLSearchParams(location.hash.slice(1));
 const linkError = linkParams.get('error_code');

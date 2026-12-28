@@ -1,3 +1,5 @@
+window.checkVersion?.('1');
+
 const WA_NUMBER = '353838257351';
 const PLAIN_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you. Could you let me know how to move forward? Looking forward to it!";
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

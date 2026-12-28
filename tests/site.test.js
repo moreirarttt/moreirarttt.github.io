@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -21,7 +22,7 @@ const site = vm.runInNewContext([
   functionFrom('js/booking.js', 'cleanContact'),
   functionFrom('js/site.js', 'buildWhatsAppUrl'),
   `({ ${names.join(', ')} })`
-].join('\n'), { URLSearchParams });
+].join('\n'), { URL, URLSearchParams, document: { currentScript: { src: `https://moreirart.com/js/config.js?v=${read('js/config.js').match(/^checkVersion\('(\d+)'\)/m)[1]}` } } });
 
 test('dates use the local calendar', () => {
   assert.equal(site.isoDate(new Date(2027, 0, 5)), '2027-01-05');
@@ -93,4 +94,50 @@ test('every gallery photo has its two smaller versions', () => {
     const small = site.sizedImage(`assets/gallery/${photo}`, width);
     assert.ok(fs.existsSync(path.join(root, small)), `missing ${small}`);
   }
+});
+
+/* Every "?v=" in the pages and every version written in the scripts */
+function versions(readFile) {
+  const found = [];
+  for (const page of ['index.html', 'admin.html']) {
+    for (const [, file, v] of readFile(page).matchAll(/"((?:js|css)\/[\w.-]+)(?:\?v=(\d+))?"/g)) found.push([`${page} > ${file}`, v]);
+  }
+  for (const name of ['config', 'gallery', 'booking', 'site', 'admin']) {
+    found.push([`js/${name}.js`, readFile(`js/${name}.js`).match(/^(?:window\.)?checkVersion(?:\?\.)?\('(\d+)'\)/m)?.[1]]);
+  }
+  return found;
+}
+
+test('pages and scripts carry the same version', () => {
+  const found = versions(read);
+  assert.equal(found.length, 14);
+  for (const [where, v] of found) assert.equal(v, found[0][1], `${where} has version ${v}. Run: npm run bump`);
+});
+
+test('changed scripts or styles get a new version before they are published', t => {
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  let changed, published;
+  try {
+    changed = git('diff', '--name-only', 'origin/main', '--', 'js', 'css').trim();
+    published = git('show', 'origin/main:index.html').match(/js\/config\.js\?v=(\d+)/)?.[1];
+  } catch { t.skip('no origin/main to compare with'); return; }
+  if (changed) assert.notEqual(versions(read)[0][1], published, `Changed: ${changed.replaceAll('\n', ', ')}. Run: npm run bump`);
+});
+
+test('an old page loads again only once', () => {
+  const visit = (asked, stored = {}, blocked = false) => {
+    let reloads = 0, stopped = false;
+    const storage = { getItem: k => { if (blocked) throw new Error('blocked'); return stored[k] ?? null; }, setItem: (k, v) => { stored[k] = v; } };
+    const context = { URL, sessionStorage: storage, location: { reload: () => { reloads++; } }, document: { currentScript: { src: `https://moreirart.com/js/site.js${asked}` } } };
+    try { vm.runInNewContext(`${functionFrom('js/config.js', 'checkVersion')}\ncheckVersion('7')`, context); } catch { stopped = true; }
+    return { reloads, stopped };
+  };
+  const same = { reloads: 0, stopped: false }, again = { reloads: 1, stopped: true };
+  assert.deepEqual(visit('?v=7'), same);
+  for (const old of ['', '?v=6', '?v=8']) {
+    const stored = {};
+    assert.deepEqual(visit(old, stored), again, `first visit with "${old}"`);
+    assert.deepEqual(visit(old, stored), same, `second visit with "${old}"`);
+  }
+  assert.deepEqual(visit('?v=6', {}, true), same, 'storage blocked');
 });

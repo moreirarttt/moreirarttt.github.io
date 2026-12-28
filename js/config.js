@@ -1,3 +1,17 @@
+/* GitHub keeps every file in cache for 10 minutes, each on its own clock. Right after a
+   release a visitor can get the old page with new scripts, and it breaks. Every script says
+   its version here: if the page asked for another one, the page is loaded again, once. */
+function checkVersion(version) {
+  if (new URL(document.currentScript.src).searchParams.get('v') === version) return;
+  try {
+    if (sessionStorage.getItem('reloaded-for') === version) return;
+    sessionStorage.setItem('reloaded-for', version);
+  } catch { return; }   /* without storage it could reload forever */
+  location.reload();
+  throw new Error('Old page in cache: loading it again');
+}
+checkVersion('1');
+
 /* Shared by index.html and admin.html.
    The anon key is public by design: what protects the data is Row Level Security
    (see supabase/security.sql). Never put a service_role key in this repo. */
