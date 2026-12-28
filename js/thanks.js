@@ -1,4 +1,4 @@
-window.checkVersion?.('11');
+window.checkVersion?.('12');
 
 /* Confirmation after the booking form. booking.js leaves the request in this tab.
    Without it (blocked storage, or the address opened directly) the general text stays. */

@@ -1,4 +1,4 @@
-window.checkVersion?.('11');
+window.checkVersion?.('12');
 
 const CLOUDINARY_NAME = 'dvimfzimi';
 const CLOUDINARY_PRESET = 'moreirart';

@@ -13,7 +13,7 @@ function checkVersion(version) {
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('11');
+checkVersion('12');
 
 /* Shared by every page with scripts.
    The anon key is public by design: what protects the data is Row Level Security

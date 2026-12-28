@@ -1,4 +1,4 @@
-window.checkVersion?.('11');
+window.checkVersion?.('12');
 
 /* Booking request form. It stays hidden until the database hands out a pass,
    so if that fails the visitor simply sees the WhatsApp button.
