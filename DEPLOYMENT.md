@@ -1,60 +1,26 @@
-# Instruções de Implantação (Deployment)
+# Deploy
 
-Este documento contém instruções para otimizar e implantar o site do Moreirart.
+Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de build: o que está no repositório é o que vai ao ar.
 
-## Pré-Requisitos
+## Arquivos
 
-- Node.js (v14 ou superior)
+- `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`: site público
+- `admin.html`, `css/admin.css`, `js/admin.js`: painel e recuperação de senha
+- `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular
+- `js/config.js`: endereço do Supabase e funções usadas pelas duas páginas
+- `supabase/security.sql`: regras de acesso do banco, para rodar no SQL Editor
 
-## Passos para a implantação
-
-### 1. Instalar as Dependências
-
-```bash
-npm install
-```
-
-### 2. Compilar o CSS Otimizado
-
-Este comando compila o Tailwind CSS e gera um arquivo CSS minificado:
+## Ver no computador
 
 ```bash
-npm run build:css
+python3 -m http.server 4173
 ```
 
-### 3. Converter imagens para WebP (opcional)
+Abra http://localhost:4173. As datas e a galeria vêm do Supabase real.
 
-Para melhorar a performance, você pode converter as imagens para o formato WebP:
+## Cuidados
 
-```bash
-npm run optimize-images
-```
-
-> **Nota:** Esta etapa requer a instalação do `cwebp` (parte do pacote libwebp). 
-> O script fornecerá instruções de instalação se não estiver disponível.
-
-### 4. Atualizar o ID do Google Analytics
-
-Antes de publicar, certifique-se de substituir o placeholder `G-XXXXXXXXXX` no arquivo `index.html` pelo seu ID real do Google Analytics.
-
-### 5. Fazer Upload dos Arquivos
-
-Faça upload de todos os arquivos para seu servidor web, garantindo que os seguintes arquivos e diretórios estejam incluídos:
-
-- `index.html`
-- `dist/` (contendo o CSS compilado)
-- `assets/` (contendo todas as imagens)
-
-## Otimizações Implementadas
-
-1. **CSS Otimizado**: O Tailwind CSS é compilado e minificado, removendo classes não utilizadas.
-2. **Imagens WebP**: Suporte para imagens com melhor compressão quando disponíveis.
-3. **Analytics**: Rastreamento básico de interações do usuário implementado.
-
-## Verificações Finais
-
-Antes de finalizar o deploy, certifique-se de verificar:
-
-- Funcionamento em diferentes navegadores (Chrome, Safari, Firefox, Edge)
-- Responsividade em diferentes dispositivos (desktop, tablet, mobile)
-- Validação de links e funções interativas
+- Nunca coloque a chave `service_role` nem o e-mail do admin no repositório, que é público.
+- As duas páginas têm uma Content-Security-Policy no `<head>`. Um serviço novo (fonte, script, imagem) só funciona depois de liberado ali.
+- Para trocar a versão do `supabase-js`, troque também o `integrity` no `admin.html`.
+- Uma foto nova em `assets/gallery/` pede versões WebP de mesmo nome em `w800/` e `w1600/`. Sem elas o site usa a original. Fotos enviadas pelo painel não precisam disso.

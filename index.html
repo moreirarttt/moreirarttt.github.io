@@ -2,817 +2,129 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src https://tweiotqxxgehsohrvquf.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Moreirart | Contemporary Tattoo Artist in Dublin</title>
+  <script src="js/head.js"></script>
+
+  <meta name="description" content="Moreirart, contemporary tattoo artist at Appreciart IE in Ballsbridge, Dublin. Negative Light, Paletting and Abstract tattoos. See the work and book a date.">
+  <meta name="author" content="Moreirart">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://moreirart.com/">
+  <meta property="og:title" content="Moreirart | Contemporary Tattoo Artist in Dublin">
+  <meta property="og:description" content="Paletting, abstract and figurative tattoos at Appreciart IE, Dublin.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://moreirart.com/">
+  <meta property="og:image" content="https://moreirart.com/assets/moreirart-profile.png">
+  <meta property="og:site_name" content="Moreirart">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/admin-icon.png">
+  <link rel="apple-touch-icon" href="assets/admin-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://www.googletagmanager.com">
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dist/styles.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-
-  <!-- Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WR48F3PDGR"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-WR48F3PDGR', { anonymize_ip: true, cookie_flags: 'SameSite=None;Secure' });
-  </script>
-
-  <!-- SEO -->
-  <meta name="description" content="Contemporary tattoo artist at Appreciart IE, Dublin. Specializing in Negative Light, Paletting, and Abstract styles. Book your consultation today.">
-  <meta name="author" content="Moreirart">
-  <meta name="robots" content="index, follow">
-  <meta name="keywords" content="tattoo artist dublin, contemporary tattoo, negative light tattoo, abstract tattoo, appreciart ie, ballsbridge tattoo">
-  <meta property="og:title" content="Moreirart - Contemporary Tattoo Artist | Dublin">
-  <meta property="og:description" content="Discover unique tattoo artistry at Appreciart IE, Dublin's premier studio.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://moreirart.ie">
-  <meta property="og:image" content="https://moreirart.ie/assets/moreirart-profile.png">
-  <meta property="og:site_name" content="Moreirart">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Moreirart - Contemporary Tattoo Artist | Dublin">
-  <meta name="twitter:description" content="Unique tattoo artistry at Appreciart IE, Dublin.">
-  <meta name="twitter:image" content="https://moreirart.ie/assets/moreirart-profile.png">
-  <title>Moreirart — Contemporary Tattoo Artist | Dublin</title>
-
-  <style>
-    /* ── TOKENS ─────────────────────────────── */
-    :root {
-      --ink:     #0f0f0f;
-      --soft:    #374151;
-      --mid:     #6b7280;
-      --subtle:  #9ca3af;
-      --rule:    #e5e7eb;
-      --surface: #f9fafb;
-      --white:   #ffffff;
-      --r:       10px;
-      --ease:    cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    /* ── BASE ───────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Poppins', system-ui, sans-serif;
-      background: var(--white);
-      color: var(--ink);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── FADE-IN ─────────────────────────────── */
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .fu   { opacity: 0; animation: fadeUp 0.65s var(--ease) forwards; }
-    .fu-1 { animation-delay: 0.05s; }
-    .fu-2 { animation-delay: 0.15s; }
-    .fu-3 { animation-delay: 0.25s; }
-    .fu-4 { animation-delay: 0.36s; }
-
-    .reveal {
-      opacity: 0; transform: translateY(16px);
-      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-    }
-    .reveal.visible { opacity: 1; transform: none; }
-
-    /* ── NAV ─────────────────────────────────── */
-    .nav {
-      position: fixed; top: 0; left: 0; right: 0; height: 56px;
-      background: rgba(255,255,255,0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--rule);
-      z-index: 100;
-      display: flex; align-items: center; justify-content: center;
-      gap: 2.5rem;
-      transition: box-shadow 0.25s;
-    }
-    .nav.scrolled { box-shadow: 0 1px 14px rgba(0,0,0,0.06); }
-    .nav a {
-      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em;
-      text-transform: uppercase; color: var(--subtle);
-      text-decoration: none;
-      border-bottom: 1.5px solid transparent;
-      padding-bottom: 2px;
-      transition: color 0.18s, border-color 0.18s;
-    }
-    .nav a:hover { color: var(--ink); border-color: var(--ink); }
-    @media (max-width: 420px) { .nav { gap: 1.5rem; } .nav a { font-size: 0.68rem; } }
-
-    /* ── HERO ────────────────────────────────── */
-    .hero {
-      background: var(--surface);
-      padding-top: 56px;
-    }
-    .hero-inner {
-      max-width: 1100px; margin: 0 auto;
-      padding: 3rem 1.5rem 2.5rem;
-      display: flex; align-items: center; gap: 3rem;
-    }
-    @media (max-width: 640px) {
-      .hero-inner {
-        flex-direction: column-reverse;
-        align-items: stretch;
-        gap: 1.5rem;
-        padding: 1.75rem 1.25rem 2rem;
-      }
-
-      .hero-left { text-align: center; }
-      .hero-eyebrow { justify-content: center; }
-      .avail {
-        max-width: 340px;
-        margin-left: auto;
-        margin-right: auto;
-      }
-      .avail-tabs { justify-content: center; }
-      .dates-row {
-        justify-content: center;
-        gap: 0.44rem;
-      }
-      .date-pill {
-        min-width: 48px;
-        padding: 0.45rem 0.72rem;
-      }
-      .p-dy { font-size: 0.98rem; }
-      .p-mo { font-size: 0.5rem; }
-      .avail-hint {
-        text-align: center;
-        margin-left: auto;
-        margin-right: auto;
-      }
-    }
-
-    .hero-left { flex: 1; min-width: 0; }
-
-    .hero-eyebrow {
-      display: flex; align-items: center; gap: 0.5rem;
-      font-size: 0.58rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.13em;
-      color: var(--subtle); margin-bottom: 0.6rem;
-    }
-    .hero-eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--subtle); }
-
-    h1.hero-title {
-      font-size: clamp(2.8rem, 8vw, 5.5rem);
-      font-weight: 300; line-height: 0.9;
-      letter-spacing: -0.025em; color: var(--ink);
-      margin-bottom: 0.8rem;
-    }
-    .hero-sub1 { font-size: 0.88rem; font-weight: 300; color: var(--mid); }
-    .hero-sub2 { font-size: 0.74rem; font-weight: 500; color: var(--soft); margin-top: 0.15rem; }
-
-    /* ── AVAILABILITY ───────────────────────── */
-    .avail {
-      margin-top: 1.2rem; padding-top: 1rem;
-      border-top: 1px solid var(--rule);
-    }
-
-    /* mobile tabs */
-    .avail-tabs {
-      display: none;
-      margin-bottom: 0.8rem;
-      border-bottom: 1px solid var(--rule);
-    }
-    @media (max-width: 640px) { .avail-tabs { display: flex; } }
-
-    .avail-tab {
-      font-size: 0.62rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.1em;
-      color: var(--subtle); padding: 0.35rem 0.75rem 0.5rem;
-      cursor: pointer; border: none; background: none;
-      border-bottom: 2px solid transparent; margin-bottom: -1px;
-      transition: color 0.15s, border-color 0.15s;
-      font-family: inherit;
-    }
-    .avail-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
-
-    /* desktop: two columns */
-    .avail-months {
-      display: flex; gap: 1.5rem; align-items: flex-start;
-    }
-    @media (max-width: 640px) { .avail-months { display: block; } }
-
-    .avail-block { flex: 1; min-width: 0; }
-
-    .avail-divider {
-      width: 1px; background: var(--rule);
-      align-self: stretch; flex-shrink: 0;
-    }
-    @media (max-width: 640px) { .avail-divider { display: none !important; } }
-
-    .avail-block-label {
-      font-size: 0.58rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.12em;
-      color: var(--subtle); margin-bottom: 0.55rem;
-    }
-    @media (max-width: 640px) { .avail-block-label { display: none; } }
-
-    /* mobile: panel toggle */
-    @media (max-width: 640px) {
-      .avail-panel { display: none; }
-      .avail-panel.active { display: block; }
-    }
-
-    .dates-row { display: flex; flex-wrap: wrap; gap: 0.38rem; }
-    .date-pill {
-      display: inline-flex; flex-direction: column; align-items: center;
-      padding: 0.4rem 0.65rem; min-width: 44px;
-      border: 1px solid var(--rule); border-radius: 6px;
-      text-decoration: none; color: inherit; background: var(--white);
-      transition: all 0.15s;
-    }
-    .date-pill:hover {
-      background: var(--ink); border-color: var(--ink); color: white;
-      transform: translateY(-2px);
-    }
-    .date-pill:hover .p-mo { color: rgba(255,255,255,0.5); }
-    .p-dy { font-size: 0.92rem; font-weight: 300; line-height: 1; }
-    .p-mo { font-size: 0.48rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--subtle); margin-top: 0.12rem; transition: color 0.15s; }
-    .avail-empty { font-size: 0.72rem; color: var(--subtle); font-style: italic; }
-
-    .avail-hint {
-      margin-top: 0.95rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.2rem;
-      font-size: 0.58rem;
-      font-weight: 400;
-      color: var(--subtle);
-      letter-spacing: 0.02em;
-      text-decoration: none;
-      padding: 0.24rem 0.55rem;
-      border: 1px solid var(--rule);
-      border-radius: 999px;
-      background: rgba(255,255,255,0.7);
-      opacity: 0.92;
-      transition: color 0.15s, opacity 0.15s, border-color 0.15s;
-    }
-    .avail-hint::after {
-      content: '';
-      width: 0;
-      height: 1px;
-      background: currentColor;
-      transition: width 0.18s var(--ease);
-    }
-    .avail-hint:hover {
-      color: var(--soft);
-      opacity: 1;
-      border-color: var(--subtle);
-    }
-    .avail-hint:hover::after {
-      width: 12px;
-    }
-
-    /* hero photo */
-    .hero-photo {
-      flex-shrink: 0;
-      width: clamp(180px, 28vw, 300px);
-    }
-    @media (max-width: 640px) {
-      .hero-photo {
-        width: 100%; max-width: 340px;
-        margin: 0 auto; border-radius: var(--r);
-      }
-      .hero-photo img {
-        aspect-ratio: auto; height: auto;
-        object-fit: contain; object-position: center;
-      }
-    }
-    .hero-photo img {
-      width: 100%; aspect-ratio: 5/6;
-      object-fit: cover; object-position: center top;
-      border-radius: var(--r); display: block;
-    }
-
-    /* ── BIOGRAPHY ──────────────────────────── */
-    .bio {
-      padding: 5rem 1.5rem;
-      background: var(--white);
-      border-top: 1px solid var(--rule);
-    }
-    @media (max-width: 640px) { .bio { padding: 3.5rem 1.25rem; } }
-    .bio-inner { max-width: 1100px; margin: 0 auto; }
-
-    .section-eyebrow {
-      font-size: 0.58rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.13em;
-      color: var(--subtle); margin-bottom: 0.6rem;
-      display: flex; align-items: center; gap: 0.5rem;
-    }
-    .section-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
-
-    h2.section-title {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 300; letter-spacing: -0.02em;
-      color: var(--ink); margin-bottom: 2rem;
-    }
-
-    .bio-grid {
-      display: grid; grid-template-columns: 1fr; gap: 2rem;
-    }
-    @media (min-width: 768px) {
-      .bio-grid { grid-template-columns: 3fr 7fr; gap: 4rem; align-items: start; }
-    }
-
-    .bio-img {
-      width: 100%; aspect-ratio: 4/5;
-      overflow: hidden; border-radius: var(--r);
-    }
-    @media (max-width: 640px) { .bio-img { max-width: 240px; margin: 0 auto; } }
-    .bio-img img {
-      width: 100%; height: 100%;
-      object-fit: cover; display: block;
-      transition: transform 0.6s var(--ease);
-    }
-    .bio-img:hover img { transform: scale(1.03); }
-
-    .bio-body { display: flex; flex-direction: column; gap: 1.2rem; }
-    .bio-body p { font-size: 0.88rem; line-height: 1.85; color: var(--soft); font-weight: 300; }
-    .bio-body p:first-child { font-size: 0.95rem; color: var(--ink); }
-
-    /* ── GALLERY ────────────────────────────── */
-    .gallery {
-      padding: 5rem 0 3rem;
-      background: var(--white);
-      border-top: 1px solid var(--rule);
-    }
-    @media (max-width: 640px) { .gallery { padding: 3.5rem 0 2.5rem; } }
-
-    .gallery-head {
-      max-width: 1100px; margin: 0 auto;
-      padding: 0 1.5rem 2rem; text-align: center;
-    }
-    @media (max-width: 640px) { .gallery-head { padding: 0 1.25rem 1.5rem; } }
-
-    .gallery-swiper { width: 100%; }
-    .swiper-slide .swiper-zoom-container { width: 100%; height: 420px; cursor: pointer; }
-    @media (max-width: 1024px) { .swiper-slide .swiper-zoom-container { height: 360px; } }
-    @media (max-width: 640px)  { .swiper-slide .swiper-zoom-container { height: 300px; } }
-    .swiper-slide img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r); display: block; }
-
-    .gallery-swiper.is-zoomed .swiper-zoom-container { cursor: grab; }
-    .gallery-swiper.is-zoomed .swiper-zoom-container:active { cursor: grabbing; }
-
-    .zoom-indicator {
-      position: absolute; top: 0.75rem; left: 50%;
-      transform: translateX(-50%) scale(0);
-      background: rgba(0,0,0,0.6); color: white;
-      padding: 0.35rem 0.85rem; border-radius: 2rem;
-      font-size: 0.7rem; pointer-events: none; z-index: 10;
-      opacity: 0; transition: transform 0.3s, opacity 0.4s;
-    }
-    .gallery-swiper.is-zoomed .zoom-indicator { transform: translateX(-50%) scale(1); opacity: 1; }
-
-    .swiper-button-next, .swiper-button-prev {
-      color: var(--ink); background: rgba(255,255,255,0.88);
-      backdrop-filter: blur(6px); width: 36px; height: 36px;
-      border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-    .swiper-button-next::after, .swiper-button-prev::after { font-size: 0.8rem; font-weight: 700; }
-    @media (max-width: 640px) { .swiper-button-next, .swiper-button-prev { display: none; } }
-    .swiper-pagination-bullet { background: var(--mid); opacity: 0.35; }
-    .swiper-pagination-bullet-active { opacity: 1; background: var(--ink); }
-    .gallery-hint { text-align: center; margin-top: 0.75rem; font-size: 0.68rem; color: var(--subtle); font-style: italic; }
-
-    /* ── BOOKINGS ───────────────────────────── */
-    .bookings {
-      padding: 5rem 1.5rem;
-      background: var(--surface);
-      border-top: 1px solid var(--rule);
-    }
-    @media (max-width: 640px) { .bookings { padding: 3.5rem 1.25rem; } }
-    .bookings-inner { max-width: 600px; margin: 0 auto; text-align: center; }
-
-    h2.bookings-title {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 300; letter-spacing: -0.02em; margin-bottom: 0.9rem;
-    }
-    .bookings-desc {
-      font-size: 0.85rem; line-height: 1.8; font-weight: 300;
-      color: var(--mid); margin-bottom: 2rem;
-    }
-
-    .wa-btn {
-      display: inline-flex; align-items: center; gap: 0.6rem;
-      padding: 0.85rem 1.75rem;
-      background: #25d366; color: white;
-      font-size: 0.875rem; font-weight: 500;
-      border-radius: var(--r); text-decoration: none;
-      box-shadow: 0 4px 18px rgba(37,211,102,0.25);
-      transition: transform 0.2s var(--ease), box-shadow 0.2s;
-      margin-bottom: 3rem;
-    }
-    .wa-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,211,102,0.35); }
-    .wa-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
-
-    .contact-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
-    .contact-link { text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; }
-    .contact-icon {
-      width: 46px; height: 46px;
-      background: var(--white); border: 1px solid var(--rule);
-      border-radius: 50%; margin-bottom: 0.75rem;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.18s, border-color 0.18s, transform 0.18s var(--ease);
-    }
-    .contact-link:hover .contact-icon { background: var(--ink); border-color: var(--ink); transform: translateY(-2px); }
-    .contact-icon svg { width: 18px; height: 18px; color: var(--mid); transition: color 0.18s; }
-    .contact-link:hover .contact-icon svg { color: white; }
-    .contact-name { font-size: 0.76rem; font-weight: 500; color: var(--ink); margin-bottom: 0.2rem; }
-    .contact-val  { font-size: 0.68rem; color: var(--subtle); line-height: 1.4; transition: color 0.18s; }
-    .contact-link:hover .contact-val { color: var(--soft); }
-
-    /* ── FOOTER ─────────────────────────────── */
-    footer {
-      padding: 1.25rem;
-      background: var(--white); border-top: 1px solid var(--rule);
-      text-align: center;
-    }
-    footer p { font-size: 0.68rem; color: var(--subtle); }
-  </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..800&family=Familjen+Grotesk:wght@400..700&display=swap">
+  <link rel="stylesheet" href="css/site.css">
 </head>
-
 <body>
+  <a class="skip" href="#gallery">Skip to the work</a>
 
-  <!-- NAV -->
-  <nav class="nav" id="main-nav">
-    <a href="#bio">Biography</a>
-    <a href="#gallery">Gallery</a>
-    <a href="#bookings">Bookings</a>
-  </nav>
+  <header class="bar">
+    <a class="bar-name" href="#top">Moreirart</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#bio">Biography</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#bookings">Bookings</a>
+    </nav>
+  </header>
 
-  <main>
-
-    <!-- HERO -->
+  <main id="top">
     <section class="hero">
-      <div class="hero-inner">
-
-        <div class="hero-left">
-          <div class="hero-eyebrow fu fu-1">Dublin, Ireland</div>
-          <h1 class="hero-title fu fu-2">Moreirart</h1>
-          <div class="fu fu-3">
-            <div class="hero-sub1">Contemporary Tattoo Artist</div>
-            <div class="hero-sub2">Paletting · Abstract · Figurative</div>
-          </div>
-
-          <div class="avail fu fu-4">
-            <!-- Mobile tabs (hidden on desktop) -->
-            <div class="avail-tabs" id="avail-tabs">
-              <button class="avail-tab active" id="tab-0" onclick="switchTab(0)">—</button>
-              <button class="avail-tab"        id="tab-1" onclick="switchTab(1)" style="display:none">—</button>
-            </div>
-
-            <!-- Two-month layout -->
-            <div class="avail-months">
-              <!-- Month 0: current -->
-              <div class="avail-block">
-                <div class="avail-block-label" id="label-0">—</div>
-                <div class="avail-panel active" id="panel-0">
-                  <div class="dates-row" id="row-0">
-                    <span class="avail-empty">Loading…</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Divider (desktop only, hidden until month 1 has dates) -->
-              <div class="avail-divider" id="avail-divider" style="display:none"></div>
-
-              <!-- Month 1: next (hidden until it has dates) -->
-              <div class="avail-block" id="block-1" style="display:none">
-                <div class="avail-block-label" id="label-1">—</div>
-                <div class="avail-panel" id="panel-1">
-                  <div class="dates-row" id="row-1"></div>
-                </div>
-              </div>
-            </div>
-
-            <a class="avail-hint" id="avail-hint" style="display:none"
-               href="#" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
-              tap a date to book
-            </a>
-          </div>
+      <h1>Moreirart</h1>
+      <picture class="hero-photo">
+        <source srcset="assets/moreirart-profile.webp" type="image/webp">
+        <img src="assets/moreirart-profile.png" alt="Moreirart, seated and smiling, in a black t-shirt" width="1080" height="1350" fetchpriority="high">
+      </picture>
+      <div class="hero-role">
+        <p>Contemporary tattoo artist in&nbsp;Dublin, Ireland</p>
+        <p>Paletting, abstract and figurative</p>
+      </div>
+      <div class="dates" aria-live="polite">
+        <p class="dates-hint" id="dates-hint" hidden>Pick a date to book it on WhatsApp</p>
+        <div class="months">
+        <div class="month" id="month-0">
+          <h2 class="month-name">Open dates</h2>
+          <div class="month-days"><p class="dates-note">Loading dates…</p></div>
         </div>
-
-        <div class="hero-photo fu fu-3">
-          <img src="assets/moreirart-profile.png"
-               alt="Moreirart — Contemporary Tattoo Artist"
-               width="500" height="600" fetchpriority="high">
+        <div class="month" id="month-1" hidden>
+          <h2 class="month-name"></h2>
+          <div class="month-days"></div>
         </div>
-
+        </div>
+        <a class="dates-ask wa-plain" href="https://wa.me/353838257351" target="_blank" rel="noopener noreferrer"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span id="dates-ask-text">Message me about dates</span></a>
       </div>
     </section>
 
-    <!-- BIOGRAPHY -->
     <section id="bio" class="bio">
-      <div class="bio-inner">
-        <div class="section-eyebrow reveal">About</div>
-        <h2 class="section-title reveal">Biography</h2>
-
-        <div class="bio-grid">
-          <div class="bio-img reveal">
-            <img src="assets/biography/moreirart-biography.jpg"
-                 alt="Moreirart working" width="400" height="500">
-          </div>
-          <div class="bio-body reveal">
-            <p>My journey started as a child, learning from my father and brother. Nine years ago I embraced tattooing, using it to express emotions — with styles like Negative Light, Paletting, Abstract, and Surrealism.</p>
-            <p>My art has been showcased globally, including at Carréousel du Louvre and World Art Dubai. Painting & art is depth to my vision, helping you to express yourself.</p>
-            <p>Through my unique art, I invite the observer on a journey of self-knowledge and personal expression, where each work represents a bridge between the artist and those who contemplate it.</p>
-          </div>
-        </div>
+      <picture class="bio-photo">
+        <source srcset="assets/biography/moreirart-biography.webp" type="image/webp">
+        <img src="assets/biography/moreirart-biography.jpg" alt="Black and white close-up of Moreirart's face" width="1242" height="1159" loading="lazy">
+      </picture>
+      <div class="bio-text">
+        <h2>Biography</h2>
+        <p>My journey started as a child, learning from my father and brother. Nine years ago I embraced tattooing, and I use it to express emotions through Negative Light, Paletting, Abstract and Surrealism.</p>
+        <p>My art has been shown at the Carrousel du Louvre and World Art Dubai. I also paint, and that adds depth to the tattoos I make for you.</p>
+        <p>I see each piece as a bridge between me and the people who look at it.</p>
       </div>
     </section>
 
-    <!-- GALLERY -->
-    <section id="gallery" class="gallery">
-      <div class="gallery-head reveal">
-        <div class="section-eyebrow" style="justify-content:center; max-width:180px; margin:0 auto 0.5rem;">Work</div>
-        <h2 class="section-title">Gallery</h2>
+    <section id="gallery" class="gallery" aria-labelledby="gallery-title">
+      <div class="gallery-head">
+        <h2 id="gallery-title">Gallery</h2>
+        <p>Drag to see more. Tap a tattoo to open it.</p>
       </div>
-      <div style="position:relative;">
-        <div class="swiper gallery-swiper">
-          <div class="swiper-wrapper"></div>
-          <div class="swiper-button-next"></div>
-          <div class="swiper-button-prev"></div>
-          <div class="swiper-pagination"></div>
-          <div class="zoom-indicator">Zoom Active · Pinch or Double-Click to Exit</div>
-        </div>
+      <div class="wall" id="wall" role="group" aria-roledescription="carousel" aria-label="Tattoo gallery" tabindex="0"></div>
+      <div class="wall-controls">
+        <button type="button" id="wall-prev" aria-label="Previous tattoo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+        <button type="button" id="wall-next" aria-label="Next tattoo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+        <input class="scrub" id="wall-scrub" type="range" min="1" value="1" aria-label="Go to tattoo">
+        <span class="wall-count" id="wall-count"></span>
+        <button type="button" id="wall-play" class="wall-play" aria-label="Pause"><svg class="solid i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><svg class="solid i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>
       </div>
-      <p class="gallery-hint">(double click to zoom)</p>
     </section>
 
-    <!-- BOOKINGS -->
     <section id="bookings" class="bookings">
-      <div class="bookings-inner">
-        <div class="section-eyebrow reveal" style="justify-content:center; max-width:140px; margin:0 auto 0.5rem;">Contact</div>
-        <h2 class="bookings-title reveal">Book Your Session</h2>
-        <p class="bookings-desc reveal">
-          Ready to transform your vision into art? Reach out directly to discuss your ideas and create something unique together.
-        </p>
-
-        <a href="https://wa.me/353838257351?text=Hi%20Thiago!%20I%27d%20love%20to%20book%20a%20tattoo%20session%20with%20you.%20Could%20you%20please%20let%20me%20know%20how%20to%20move%20forward%3F%20Looking%20forward%20to%20it!"
-           target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"
-           class="wa-btn whatsapp-btn reveal">
-          <svg fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l7.3-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01C19.23 3.03 16.74 2 12.04 2zm0 1.67c2.2 0 4.26.86 5.82 2.42 1.55 1.56 2.41 3.63 2.41 5.83 0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32C4.24 15 3.8 13.47 3.8 11.91c.01-4.54 3.7-8.24 8.24-8.24zm-3.51 5.66c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07s.89 2.39 1.02 2.56c.14.17 1.76 2.67 4.25 3.73.59.27 1.05.42 1.41.53.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.28-.25-.14-1.47-.74-1.69-.82-.23-.08-.37-.12-.56.12-.15.25-.63.81-.77.97-.14.17-.28.19-.52.07-.26-.13-1.06-.39-2-.95-.74-.66-1.23-1.47-1.38-1.72-.12-.24-.01-.39.11-.5.11-.11.27-.29.37-.44.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.11-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43h-.48z"/>
-          </svg>
-          Book Your Session
-        </a>
-
-        <div class="contact-grid reveal">
-          <a href="/cdn-cgi/l/email-protection#4a2725382f23382b383e3e22232b2d250a2d272b232664292527" class="contact-link">
-            <div class="contact-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-              </svg>
-            </div>
-            <span class="contact-name">Email</span>
-            <span class="contact-val"><span class="__cf_email__" data-cfemail="f4999b86919d86958680809c9d95939bb49399959d98da979b99">[email&#160;protected]</span></span>
-          </a>
-          <a href="https://maps.app.goo.gl/hgRfhonFQ1reWZhi8" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="contact-link">
-            <div class="contact-icon">
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-            </div>
-            <span class="contact-name">Studio</span>
-            <span class="contact-val">Appreciart IE<br>Ballsbridge, Dublin</span>
-          </a>
-          <a href="https://www.instagram.com/moreirarttt/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="contact-link">
-            <div class="contact-icon">
-              <svg fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
-              </svg>
-            </div>
-            <span class="contact-name">Instagram</span>
-            <span class="contact-val">@moreirarttt</span>
-          </a>
-        </div>
+      <h2>Book your session</h2>
+      <div class="bookings-main">
+        <p>Tell me what you have in mind, where on your body and roughly what size.</p>
+        <a class="button whatsapp-btn wa-plain" href="https://wa.me/353838257351" target="_blank" rel="noopener noreferrer"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Message me on WhatsApp</a>
       </div>
+      <dl class="contact">
+        <div><dt>Email</dt><dd><a href="mailto:moreirartthiago@gmail.com">moreirartthiago@gmail.com</a></dd></div>
+        <div><dt>Studio</dt><dd><a href="https://maps.app.goo.gl/hgRfhonFQ1reWZhi8" target="_blank" rel="noopener noreferrer">Appreciart IE, Ballsbridge, Dublin</a></dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/moreirarttt/" target="_blank" rel="noopener noreferrer">@moreirarttt</a></dd></div>
+      </dl>
     </section>
-
   </main>
 
-  <footer>
-    <p>© 2025 Moreirart. All rights reserved.</p>
-  </footer>
+  <footer><p>© <span id="year">2026</span> Moreirart. All rights reserved.</p></footer>
 
-  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script>
-  const SUPABASE_URL       = 'https://tweiotqxxgehsohrvquf.supabase.co';
-  const SUPABASE_KEY       = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3ZWlvdHF4eGdlaHNvaHJ2cXVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0OTI5MTksImV4cCI6MjA4ODA2ODkxOX0.XCkY2byRdNMSvdkBxTJT9jtUyOB2L49cpWgdQbxp96s';
-  const WA_NUMBER          = '353838257351';
-  const DEFAULT_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!";
-  const PLAIN_WA_MESSAGE   = "Hi Thiago! I'd love to book a tattoo session with you. Could you let me know how to move forward? Looking forward to it!";
+  <dialog class="viewer" id="viewer" aria-label="Tattoo at full size">
+    <div class="viewer-stage" id="viewer-stage"><img id="viewer-img" alt="" draggable="false"></div>
+    <div class="thumbs" id="viewer-thumbs"></div>
+    <div class="viewer-bar">
+      <span id="viewer-count"></span>
+      <button type="button" id="viewer-zoom" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21M7.5 10.5h6"/><path class="plus" d="M10.5 7.5v6"/></svg></button>
+      <button type="button" id="viewer-prev" aria-label="Previous tattoo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="viewer-next" aria-label="Next tattoo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button>
+      <button type="button" id="viewer-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    </div>
+  </dialog>
 
-  const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-  async function sbGet(path) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-    });
-    return r.json();
-  }
-
-  function buildWhatsAppUrl(phone, message) {
-    const cleanPhone = String(phone || '').replace(/\D/g, '');
-    const params = new URLSearchParams({ phone: cleanPhone });
-    const safeMessage = String(message || '').trim();
-    if (safeMessage) params.set('text', safeMessage);
-    return `https://api.whatsapp.com/send?${params.toString()}`;
-  }
-
-  /* NAV shadow */
-  window.addEventListener('scroll', () => {
-    document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 8);
-  }, { passive: true });
-
-  /* Scroll reveal */
-  const revealObs = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
-      if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
-    });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
-
-  /* Mobile tab switch */
-  function switchTab(i) {
-    [0, 1].forEach(n => {
-      document.getElementById(`panel-${n}`)?.classList.toggle('active', n === i);
-      document.getElementById(`tab-${n}`)?.classList.toggle('active',  n === i);
-    });
-  }
-
-  /* Availability — current + next month */
-  async function loadAvail() {
-    try {
-      const now      = new Date(); now.setHours(0,0,0,0);
-      const todayStr = now.toISOString().split('T')[0];
-
-      // Build date ranges for month 0 (current) and month 1 (next)
-      const ranges = [0, 1].map(offset => {
-        const d    = new Date(now.getFullYear(), now.getMonth() + offset, 1);
-        const y    = d.getFullYear(), m = d.getMonth();
-        const from = `${y}-${String(m+1).padStart(2,'0')}-01`;
-        const to   = `${y}-${String(m+1).padStart(2,'0')}-${new Date(y, m+1, 0).getDate()}`;
-        return { y, m, from, to };
-      });
-
-      const [res0, res1, settings] = await Promise.all([
-        sbGet(`availability?date=gte.${ranges[0].from}&date=lte.${ranges[0].to}&order=date.asc`),
-        sbGet(`availability?date=gte.${ranges[1].from}&date=lte.${ranges[1].to}&order=date.asc`),
-        sbGet('settings?key=eq.whatsapp_message')
-      ]);
-
-      const tpl = (settings[0]?.value || DEFAULT_WA_MESSAGE).trim();
-      const hintEl = document.getElementById('avail-hint');
-      if (hintEl) hintEl.href = buildWhatsAppUrl(WA_NUMBER, PLAIN_WA_MESSAGE);
-
-      const allDates = [
-        (res0 || []).filter(d => d.date >= todayStr), // only upcoming for current month
-        (res1 || [])
-      ];
-
-      let anyDates = false;
-
-      allDates.forEach((dates, i) => {
-        const { m } = ranges[i];
-        const rowEl   = document.getElementById(`row-${i}`);
-        const labelEl = document.getElementById(`label-${i}`);
-        const tabEl   = document.getElementById(`tab-${i}`);
-
-        if (labelEl) labelEl.textContent = MONTHS[m];
-        if (tabEl)   tabEl.textContent   = MONTHS[m];
-
-        rowEl.innerHTML = '';
-
-        if (!dates.length) {
-          // Month 0 with no dates: show message. Month 1 with no dates: stay hidden.
-          if (i === 0) rowEl.innerHTML = '<span class="avail-empty">No availability this month — check back soon.</span>';
-          return;
-        }
-
-        anyDates = true;
-
-        dates.forEach(({ date }) => {
-          const d   = new Date(date + 'T12:00:00');
-          const day = d.getDate();
-          const sfx = [,'st','nd','rd'][day] || 'th';
-          const formattedDate = `${MONTHS[d.getMonth()]} ${day}${sfx}`;
-          const msg = (tpl.includes('{DATE}') ? tpl.replaceAll('{DATE}', formattedDate) : `${tpl} (${formattedDate})`).trim();
-          const a   = document.createElement('a');
-          a.className        = 'date-pill';
-          a.href             = buildWhatsAppUrl(WA_NUMBER, msg);
-          a.target           = '_blank';
-          a.rel              = 'noopener noreferrer';
-          a.referrerPolicy   = 'no-referrer';
-          a.innerHTML        = `<span class="p-dy">${day}</span><span class="p-mo">${MONTHS_SHORT[d.getMonth()]}</span>`;
-          rowEl.appendChild(a);
-        });
-
-        // Reveal second month only if it has dates
-        if (i === 1) {
-          document.getElementById('block-1').style.display      = '';
-          document.getElementById('avail-divider').style.display = '';
-          document.getElementById('tab-1').style.display         = '';
-        }
-      });
-
-      // Show booking hint if any dates exist
-      if (anyDates && hintEl) hintEl.style.display = '';
-
-    } catch {
-      document.getElementById('row-0').innerHTML = '<span class="avail-empty">Could not load availability.</span>';
-    }
-  }
-
-  /* Gallery + init */
-  const FALLBACK_IMGS = [
-    'assets/gallery/tattoo-1.jpg','assets/gallery/tattoo-2.jpg',
-    'assets/gallery/tattoo-3.jpg','assets/gallery/tattoo-4.jpg',
-    'assets/gallery/tattoo-6.jpg','assets/gallery/tattoo-7.jpg',
-    'assets/gallery/tattoo-8.jpg','assets/gallery/tattoo-9.jpg',
-    'assets/gallery/tattoo-10.jpg','assets/gallery/tattoo-11.jpg',
-    'assets/gallery/tattoo-12.jpg','assets/gallery/tattoo-13.jpg',
-    'assets/gallery/tattoo-14.jpg','assets/gallery/tattoo-15.jpg',
-    'assets/gallery/tattoo-16.jpg','assets/gallery/tattoo-17.jpg'
-  ];
-
-  function buildSlide(src, i) {
-    const slide = document.createElement('div');
-    slide.className = 'swiper-slide';
-    slide.innerHTML = `<div class="swiper-zoom-container"><img src="${src}" alt="Tattoo artwork ${i+1}" loading="${i < 3 ? 'eager' : 'lazy'}"></div>`;
-    return slide;
-  }
-
-  function initSwiper() {
-    window.gallerySwiper = new Swiper('.gallery-swiper', {
-      slidesPerView: 1.6, spaceBetween: 10,
-      centeredSlides: true, loop: false, watchSlidesProgress: true,
-      zoom: { maxRatio: 3, minRatio: 1, toggle: true },
-      breakpoints: {
-        480:  { slidesPerView: 2.4, spaceBetween: 12 },
-        768:  { slidesPerView: 3.2, spaceBetween: 14 },
-        1024: { slidesPerView: 4,   spaceBetween: 16 }
-      },
-      pagination:  { el: '.swiper-pagination', clickable: true },
-      navigation:  { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
-      autoplay:    { delay: 3500, disableOnInteraction: true },
-      on: {
-        zoomChange(swiper, scale) {
-          const ind = swiper.el.querySelector('.zoom-indicator');
-          if (scale > 1) {
-            swiper.autoplay.stop();
-            swiper.el.classList.add('is-zoomed');
-            ind.style.opacity = '1';
-            setTimeout(() => { ind.style.opacity = '0.7'; }, 2500);
-          } else {
-            swiper.autoplay.start();
-            swiper.el.classList.remove('is-zoomed');
-          }
-        }
-      }
-    });
-  }
-
-  document.addEventListener('DOMContentLoaded', async () => {
-    loadAvail();
-
-    const wrapper = document.querySelector('.swiper-wrapper');
-
-    // Tenta carregar do Supabase, usa fallback se vazio ou erro
-    try {
-      const rows = await sbGet('gallery_images?active=eq.true&order=position.asc');
-      const srcs = (rows && rows.length) ? rows.map(r => r.url) : FALLBACK_IMGS;
-      srcs.forEach((src, i) => wrapper.appendChild(buildSlide(src, i)));
-    } catch {
-      FALLBACK_IMGS.forEach((src, i) => wrapper.appendChild(buildSlide(src, i)));
-    }
-
-    initSwiper();
-
-    /* Analytics */
-    document.querySelector('.gallery-swiper').addEventListener('click', e => {
-      if (typeof gtag === 'function' && !e.target.closest('.swiper-zoom-container'))
-        gtag('event', 'gallery_interaction', { event_category: 'engagement', event_label: 'gallery_view' });
-    });
-    document.querySelector('.whatsapp-btn').addEventListener('click', () => {
-      if (typeof gtag === 'function')
-        gtag('event', 'booking_initiated', { event_category: 'conversion', event_label: 'whatsapp_booking' });
-    });
-    document.querySelectorAll('.nav a').forEach(link => {
-      link.addEventListener('click', e => {
-        if (typeof gtag === 'function')
-          gtag('event', 'navigation', { event_category: 'engagement', event_label: e.target.getAttribute('href').replace('#','') });
-      });
-    });
-  });
-  </script>
-
+  <script src="js/config.js"></script>
+  <script src="js/gallery.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>

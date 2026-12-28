@@ -1,0 +1,47 @@
+/* Shared by index.html and admin.html.
+   The anon key is public by design: what protects the data is Row Level Security
+   (see supabase/security.sql). Never put a service_role key in this repo. */
+const SUPABASE_URL = 'https://tweiotqxxgehsohrvquf.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3ZWlvdHF4eGdlaHNvaHJ2cXVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0OTI5MTksImV4cCI6MjA4ODA2ODkxOX0.XCkY2byRdNMSvdkBxTJT9jtUyOB2L49cpWgdQbxp96s';
+
+const DEFAULT_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!";
+
+const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* Local calendar date. toISOString() is UTC and returns yesterday during Irish summer time. */
+function isoDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function ordinal(n) {
+  if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`;
+  return n + (['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+}
+
+/* The text a client sends for a given date. Used by the site and by the admin preview. */
+function bookingText(template, date) {
+  return template.includes('{DATE}') ? template.replaceAll('{DATE}', date) : `${template} (${date})`;
+}
+
+/* Only our own gallery folder and this Cloudinary account can be used as an image source. */
+function safeImageUrl(url) {
+  const s = String(url || '');
+  if (/^assets\/gallery\/[\w-]+\.(jpe?g|png|webp)$/i.test(s)) return s;
+  if (/^https:\/\/res\.cloudinary\.com\/dvimfzimi\/image\/upload\/[\w\-./%]+$/i.test(s)) return s;
+  return null;
+}
+
+/* Smaller version of a gallery image: 800 or 1600 px wide. */
+function sizedImage(url, width) {
+  if (url.startsWith('assets/gallery/')) {
+    return url.replace(/^assets\/gallery\/([\w-]+)\.\w+$/, `assets/gallery/w${width}/$1.webp`);
+  }
+  return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_limit,w_${width}/`);
+}
+
+/* Shows the small version; if it does not exist, falls back to the original once. */
+function setImage(img, url, width) {
+  img.onerror = () => { img.onerror = null; img.src = url; };
+  img.src = sizedImage(url, width);
+}
