@@ -1,24 +1,7 @@
-window.checkVersion?.('1');
+window.checkVersion?.('2');
 
-const WA_NUMBER = '353838257351';
 const PLAIN_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you. Could you let me know how to move forward? Looking forward to it!";
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const FALLBACK_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => `assets/gallery/tattoo-${i}.jpg`);
-
-async function sbGet(path) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
-  });
-  if (!r.ok) throw new Error(`Request failed: ${r.status}`);
-  return r.json();
-}
-
-function buildWhatsAppUrl(phone, message) {
-  const params = new URLSearchParams({ phone: String(phone || '').replace(/\D/g, '') });
-  const text = String(message || '').trim();
-  if (text) params.set('text', text);
-  return `https://api.whatsapp.com/send?${params.toString()}`;
-}
 
 function note(row, text) {
   const p = document.createElement('p');
@@ -41,8 +24,8 @@ async function loadAvail() {
   try {
     /* A problem with the message must not hide the dates. */
     const [res0, res1, settings] = await Promise.all([
-      ...months.map(r => sbGet(`availability?select=date&date=gte.${r.from}&date=lte.${r.to}&order=date.asc`)),
-      sbGet('settings?select=value&key=eq.whatsapp_message').catch(() => [])
+      ...months.map(r => askDatabase(`availability?select=date&date=gte.${r.from}&date=lte.${r.to}&order=date.asc`)),
+      askDatabase('settings?select=value&key=eq.whatsapp_message').catch(() => [])
     ]);
     const tpl = (settings[0]?.value || DEFAULT_WA_MESSAGE).trim();
 
@@ -67,7 +50,7 @@ async function loadAvail() {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
         const week = document.createElement('span');
-        week.textContent = WEEKDAYS[d.getDay()];
+        week.textContent = WEEKDAYS_SHORT[d.getDay()];
         const day = document.createElement('b');
         day.textContent = d.getDate();
         a.append(week, day);
@@ -86,7 +69,7 @@ async function loadAvail() {
 async function loadGallery() {
   let urls = [];
   try {
-    const rows = await sbGet('gallery_images?select=url&active=eq.true&order=position.asc');
+    const rows = await askDatabase('gallery_images?select=url&active=eq.true&order=position.asc');
     urls = rows.map(r => safeImageUrl(r.url)).filter(Boolean);
   } catch { /* the local images below are used */ }
   initGallery(urls.length ? urls : FALLBACK_IMGS);
@@ -112,9 +95,6 @@ const sections = new IntersectionObserver(entries => entries.forEach(e => {
 document.querySelectorAll('main section[id]').forEach(s => sections.observe(s));
 
 /* Analytics: same events as before */
-function track(name, category, label) {
-  if (typeof gtag === 'function') gtag('event', name, { event_category: category, event_label: label });
-}
 document.querySelector('.whatsapp-btn').addEventListener('click', () => track('booking_initiated', 'conversion', 'whatsapp_booking'));
 document.querySelectorAll('.nav a').forEach(link => {
   link.addEventListener('click', () => track('navigation', 'engagement', link.getAttribute('href').slice(1)));

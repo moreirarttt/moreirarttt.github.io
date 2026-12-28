@@ -1,4 +1,4 @@
-window.checkVersion?.('1');
+window.checkVersion?.('2');
 
 /* Must run before the client is created: it reads and clears the address. */
 const linkParams = new URLSearchParams(location.hash.slice(1));
@@ -339,7 +339,6 @@ setInterval(checkRequests, 60000);
 document.addEventListener('visibilitychange', checkRequests);
 
 /* ── DATES ───────────────────────────────── */
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const todayStr = isoDate(today);
 let viewYear = today.getFullYear(), viewMonth = today.getMonth();

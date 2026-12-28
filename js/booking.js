@@ -1,4 +1,4 @@
-window.checkVersion?.('1');
+window.checkVersion?.('2');
 
 /* Booking request form. It stays hidden until the database hands out a pass,
    so if that fails the visitor simply sees the WhatsApp button.
@@ -12,15 +12,7 @@ const CHANNELS = {
 };
 let ticket = '';
 
-async function rpc(name, body = {}) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
-    method: 'POST',
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
-  if (!r.ok) throw new Error(`Request failed: ${r.status}`);
-  return r.json();
-}
+const rpc = (name, body = {}) => askDatabase(`rpc/${name}`, body);
 const newTicket = async () => { ticket = await rpc('booking_ticket'); };
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
@@ -32,7 +24,7 @@ function fillBookingDays(dates) {
     input.type = 'radio'; input.name = 'day'; input.value = date;
     input.setAttribute('aria-label', dayName(date));
     num.textContent = d.getDate();
-    tile.append(WEEKDAYS[d.getDay()], num, MONTHS_SHORT[d.getMonth()]);
+    tile.append(WEEKDAYS_SHORT[d.getDay()], num, MONTHS_SHORT[d.getMonth()]);
     label.append(input, tile);
     return label;
   }));
@@ -140,6 +132,7 @@ field('size').forEach(r => r.addEventListener('change', () => fail('size', '')))
 const PROBLEMS = {
   invalid: 'Something in the form was not accepted. Check the fields and try again.',
   day_closed: 'That date was just taken. Pick another one.',
+  no_days: 'That date was just taken and no other is open. You can still send it as flexible.',
   limit: 'Too many requests right now. Message me on WhatsApp instead.',
   blocked: 'This could not be sent. Message me on WhatsApp instead.'
 };
@@ -178,11 +171,11 @@ bookingForm.addEventListener('submit', async e => {
       if (answer === 'day_closed') {
         bookingForm.querySelector('[name=day]:checked').closest('label').remove();
         bookingForm.querySelector('[name=day]').checked = true;
-        if (steps().includes('date')) showStep('date');
+        showStep(steps().includes('date') ? 'date' : 'contact');
       }
-      problem(PROBLEMS[answer] || PROBLEMS.blocked);
+      problem(PROBLEMS[answer === 'day_closed' && step !== 'date' ? 'no_days' : answer] || PROBLEMS.blocked);
     }
-  } catch { problem('It was not sent. Check your connection and try again.'); }
+  } catch { problem('I could not confirm it was sent. Check your connection and try again: it will not arrive twice.'); }
   sending = false; button.disabled = false;
   if (button.textContent === 'Sending…') button.textContent = 'Send request';
 });

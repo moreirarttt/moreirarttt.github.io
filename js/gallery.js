@@ -1,4 +1,4 @@
-window.checkVersion?.('1');
+window.checkVersion?.('2');
 
 /* Curved gallery wall: endless loop, drag with inertia, keyboard, slow drift, and a full-size viewer with zoom. */
 function initGallery(urls) {

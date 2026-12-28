@@ -20,7 +20,6 @@ const names = ['isoDate', 'ordinal', 'bookingText', 'safeImageUrl', 'sizedImage'
 const site = vm.runInNewContext([
   read('js/config.js'),
   functionFrom('js/booking.js', 'cleanContact'),
-  functionFrom('js/site.js', 'buildWhatsAppUrl'),
   `({ ${names.join(', ')} })`
 ].join('\n'), { URL, URLSearchParams, document: { currentScript: { src: `https://moreirart.com/js/config.js?v=${read('js/config.js').match(/^checkVersion\('(\d+)'\)/m)[1]}` } } });
 
@@ -140,4 +139,21 @@ test('an old page loads again only once', () => {
     assert.deepEqual(visit(old, stored), same, `second visit with "${old}"`);
   }
   assert.deepEqual(visit('?v=6', {}, true), same, 'storage blocked');
+});
+
+test('database calls give up, and send the right request', async () => {
+  const run = (fetch, setTimeout) => vm.runInNewContext(`const SUPABASE_URL = 'https://db', SUPABASE_KEY = 'k';
+    ${read('js/config.js').match(/^async function askDatabase[\s\S]*?^}/m)[0]}; askDatabase`, { fetch, setTimeout, clearTimeout, AbortController });
+  const calls = [];
+  const answer = run(async (url, options) => { calls.push([url, options]); return { ok: true, json: async () => 'fine' }; }, setTimeout);
+  assert.equal(await answer('settings?select=value'), 'fine');
+  assert.equal(await answer('rpc/x', {}), 'fine');
+  assert.equal(calls[0][0], 'https://db/rest/v1/settings?select=value');
+  assert.equal(calls[0][1].method, undefined);
+  assert.equal(calls[1][1].method, 'POST');
+  assert.equal(calls[1][1].body, '{}');
+  assert.equal(calls[1][1].headers.apikey, 'k');
+  await assert.rejects(run(async () => ({ ok: false, status: 500 }), setTimeout)('x'), /500/);
+  const stuck = (url, { signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('gave up'))));
+  await assert.rejects(run(stuck, fn => setTimeout(fn, 5))('x'), /gave up/);
 });

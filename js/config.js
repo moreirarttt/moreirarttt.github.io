@@ -10,7 +10,7 @@ function checkVersion(version) {
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('1');
+checkVersion('2');
 
 /* Shared by index.html and admin.html.
    The anon key is public by design: what protects the data is Row Level Security
@@ -18,13 +18,30 @@ checkVersion('1');
 const SUPABASE_URL = 'https://tweiotqxxgehsohrvquf.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3ZWlvdHF4eGdlaHNvaHJ2cXVmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0OTI5MTksImV4cCI6MjA4ODA2ODkxOX0.XCkY2byRdNMSvdkBxTJT9jtUyOB2L49cpWgdQbxp96s';
 
+const WA_NUMBER = '353838257351';
 const DEFAULT_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!";
 
 const MONTHS       = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WEEKDAYS       = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WEEKDAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 /* Sizes of a booking request: the keys are the ones the database accepts. */
 const BOOKING_SIZES = { small: 'Up to 10 cm', medium: '10 to 20 cm', large: 'Over 20 cm', unsure: 'Not sure yet' };
+
+/* What a visitor may ask the database: a read, or a POST when there is a body.
+   Gives up after 15 seconds, so the page never waits forever on a bad connection. */
+async function askDatabase(path, body) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15000);
+  const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
+  const post = body && { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers, ...post, signal: stop.signal });
+    if (!r.ok) throw new Error(`Request failed: ${r.status}`);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
 
 /* Local calendar date. toISOString() is UTC and returns yesterday during Irish summer time. */
 function isoDate(d) {
@@ -39,6 +56,17 @@ function ordinal(n) {
 /* The text a client sends for a given date. Used by the site and by the admin preview. */
 function bookingText(template, date) {
   return template.includes('{DATE}') ? template.replaceAll('{DATE}', date) : `${template} (${date})`;
+}
+
+function buildWhatsAppUrl(phone, message) {
+  const params = new URLSearchParams({ phone: String(phone || '').replace(/\D/g, '') });
+  const text = String(message || '').trim();
+  if (text) params.set('text', text);
+  return `https://api.whatsapp.com/send?${params.toString()}`;
+}
+
+function track(name, category, label) {
+  if (typeof gtag === 'function') gtag('event', name, { event_category: category, event_label: label });
 }
 
 /* Only our own gallery folder and this Cloudinary account can be used as an image source. */
