@@ -26,14 +26,17 @@ create table if not exists public.booking_requests (
   placement  text not null check (char_length(placement) between 2 and 80),
   size       text not null check (size in ('small', 'medium', 'large', 'unsure')),
   cover_up   boolean not null default false,
-  day        date
+  day        date,
+  news       boolean not null default false
 );
+-- Added later: the person ticked the box that allows messages about open dates and new work.
+alter table public.booking_requests add column if not exists news boolean not null default false;
 create index if not exists booking_requests_created_at on public.booking_requests (created_at desc);
 
 alter table public.booking_requests enable row level security;
 revoke all on public.booking_requests from public, anon, authenticated;
 grant select, delete on public.booking_requests to authenticated;
-grant update (status) on public.booking_requests to authenticated;
+grant update (status, news) on public.booking_requests to authenticated;
 
 drop policy if exists "admin manages requests" on public.booking_requests;
 create policy "admin manages requests" on public.booking_requests
@@ -72,9 +75,13 @@ begin
 end $$;
 
 -- 4. Saving. Answers with one word, which the site turns into a message.
+-- The version without p_news is replaced, not kept beside the new one. A page that does not
+-- send p_news still works, and counts as not ticked.
+drop function if exists public.send_booking(text, text, text, text, text, text, text, boolean, date, text);
 create or replace function public.send_booking(
   p_ticket text, p_name text, p_channel text, p_contact text, p_idea text,
-  p_placement text, p_size text, p_cover_up boolean, p_day date, p_trap text
+  p_placement text, p_size text, p_cover_up boolean, p_day date, p_trap text,
+  p_news boolean default false
 )
 returns text language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -142,22 +149,24 @@ begin
   if (select count(*) from private.booking_sent) >= 100 then return 'limit'; end if;
 
   insert into private.booking_sent (pass, ip_hash) values (pass_id, hashed);
-  insert into public.booking_requests (name, channel, contact, idea, placement, size, cover_up, day)
-  values (p_name, p_channel, p_contact, p_idea, p_placement, p_size, coalesce(p_cover_up, false), p_day);
+  insert into public.booking_requests (name, channel, contact, idea, placement, size, cover_up, day, news)
+  values (p_name, p_channel, p_contact, p_idea, p_placement, p_size, coalesce(p_cover_up, false), p_day, coalesce(p_news, false));
   return 'ok';
 end $$;
 
 revoke all on function public.booking_ticket() from public;
-revoke all on function public.send_booking(text, text, text, text, text, text, text, boolean, date, text) from public;
+revoke all on function public.send_booking(text, text, text, text, text, text, text, boolean, date, text, boolean) from public;
 grant execute on function public.booking_ticket() to anon, authenticated;
-grant execute on function public.send_booking(text, text, text, text, text, text, text, boolean, date, text) to anon, authenticated;
+grant execute on function public.send_booking(text, text, text, text, text, text, text, boolean, date, text, boolean) to anon, authenticated;
 
 notify pgrst, 'reload schema';
 commit;
 
--- 5. Check: rls_on true, visitor_reads false, visitor_writes false, visitor_sends true.
+-- 5. Check: rls_on true, visitor_reads false, visitor_writes false, visitor_sends true, send_versions 1.
 select c.relrowsecurity as rls_on,
   has_table_privilege('anon', 'public.booking_requests', 'select') as visitor_reads,
   has_table_privilege('anon', 'public.booking_requests', 'insert, update, delete') as visitor_writes,
-  has_function_privilege('anon', 'public.booking_ticket()', 'execute') as visitor_sends
+  has_function_privilege('anon', 'public.booking_ticket()', 'execute')
+    and has_function_privilege('anon', 'public.send_booking(text, text, text, text, text, text, text, boolean, date, text, boolean)', 'execute') as visitor_sends,
+  (select count(*) from pg_proc where proname = 'send_booking' and pronamespace = 'public'::regnamespace) as send_versions
 from pg_class c where c.oid = 'public.booking_requests'::regclass;
