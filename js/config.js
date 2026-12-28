@@ -2,15 +2,17 @@
    release a visitor can get the old page with new scripts, and it breaks. Every script says
    its version here: if the page asked for another one, the page is loaded again, once. */
 function checkVersion(version) {
+  if (globalThis.reloading) throw new Error('Loading the page again');
   if (new URL(document.currentScript.src).searchParams.get('v') === version) return;
   try {
     if (sessionStorage.getItem('reloaded-for') === version) return;
     sessionStorage.setItem('reloaded-for', version);
   } catch { return; }   /* without storage it could reload forever */
+  globalThis.reloading = true;
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('3');
+checkVersion('4');
 
 /* Shared by index.html and admin.html.
    The anon key is public by design: what protects the data is Row Level Security
@@ -29,18 +31,23 @@ const WEEKDAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 /* Sizes of a booking request: the keys are the ones the database accepts. */
 const BOOKING_SIZES = { small: 'Up to 10 cm', medium: '10 to 20 cm', large: 'Over 20 cm', unsure: 'Not sure yet' };
 
-/* What a visitor may ask the database: a read, or a POST when there is a body.
-   Gives up after 15 seconds, so the page never waits forever on a bad connection. */
-async function askDatabase(path, body) {
+/* Gives up after 15 seconds, so the page never waits forever on a bad connection. */
+async function fetchJson(url, options) {
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const r = await fetch(url, { ...options, signal: stop.signal });
+    return { ok: r.ok, status: r.status, data: r.ok && r.status !== 204 ? await r.json() : [] };
+  } finally { clearTimeout(timer); }
+}
+
+/* What a visitor may ask the database: a read, or a POST when there is a body. */
+async function askDatabase(path, body) {
   const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` };
   const post = body && { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers, ...post, signal: stop.signal });
-    if (!r.ok) throw new Error(`Request failed: ${r.status}`);
-    return await r.json();
-  } finally { clearTimeout(timer); }
+  const r = await fetchJson(`${SUPABASE_URL}/rest/v1/${path}`, { headers, ...post });
+  if (!r.ok) throw new Error(`Request failed: ${r.status}`);
+  return r.data;
 }
 
 /* Local calendar date. toISOString() is UTC and returns yesterday during Irish summer time. */

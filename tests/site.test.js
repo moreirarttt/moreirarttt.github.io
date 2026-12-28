@@ -101,15 +101,16 @@ function versions(readFile) {
   for (const page of ['index.html', 'admin.html']) {
     for (const [, file, v] of readFile(page).matchAll(/"((?:js|css)\/[\w.-]+)(?:\?v=(\d+))?"/g)) found.push([`${page} > ${file}`, v]);
   }
-  for (const name of ['config', 'gallery', 'booking', 'site', 'admin']) {
-    found.push([`js/${name}.js`, readFile(`js/${name}.js`).match(/^(?:window\.)?checkVersion(?:\?\.)?\('(\d+)'\)/m)?.[1]]);
+  /* head.js is the one that works with any page */
+  for (const name of fs.readdirSync(path.join(root, 'js')).filter(f => f !== 'head.js')) {
+    found.push([`js/${name}`, readFile(`js/${name}`).match(/^(?:window\.)?checkVersion(?:\?\.)?\('(\d+)'\)/m)?.[1]]);
   }
   return found;
 }
 
 test('pages and scripts carry the same version', () => {
   const found = versions(read);
-  assert.equal(found.length, 14);
+  for (const name of fs.readdirSync(path.join(root, 'js'))) assert.ok(found.some(([where]) => where.endsWith(`> js/${name}`)), `no page loads js/${name}`);
   for (const [where, v] of found) assert.equal(v, found[0][1], `${where} has version ${v}. Run: npm run bump`);
 });
 
@@ -128,7 +129,10 @@ test('an old page loads again only once', () => {
     let reloads = 0, stopped = false;
     const storage = { getItem: k => { if (blocked) throw new Error('blocked'); return stored[k] ?? null; }, setItem: (k, v) => { stored[k] = v; } };
     const context = { URL, sessionStorage: storage, location: { reload: () => { reloads++; } }, document: { currentScript: { src: `https://moreirart.com/js/site.js${asked}` } } };
-    try { vm.runInNewContext(`${functionFrom('js/config.js', 'checkVersion')}\ncheckVersion('7')`, context); } catch { stopped = true; }
+    vm.createContext(context);
+    try { vm.runInContext(`${functionFrom('js/config.js', 'checkVersion')}\ncheckVersion('7')`, context); } catch { stopped = true; }
+    /* The next scripts of a page that is on its way out must not run either. */
+    if (reloads) assert.throws(() => vm.runInContext("checkVersion('7')", context), /again/);
     return { reloads, stopped };
   };
   const same = { reloads: 0, stopped: false }, again = { reloads: 1, stopped: true };
@@ -143,7 +147,7 @@ test('an old page loads again only once', () => {
 
 test('database calls give up, and send the right request', async () => {
   const run = (fetch, setTimeout) => vm.runInNewContext(`const SUPABASE_URL = 'https://db', SUPABASE_KEY = 'k';
-    ${read('js/config.js').match(/^async function askDatabase[\s\S]*?^}/m)[0]}; askDatabase`, { fetch, setTimeout, clearTimeout, AbortController });
+    ${read('js/config.js').match(/^async function fetchJson[\s\S]*?^}[\s\S]*?^}/m)[0]}; askDatabase`, { fetch, setTimeout, clearTimeout, AbortController });
   const calls = [];
   const answer = run(async (url, options) => { calls.push([url, options]); return { ok: true, json: async () => 'fine' }; }, setTimeout);
   assert.equal(await answer('settings?select=value'), 'fine');

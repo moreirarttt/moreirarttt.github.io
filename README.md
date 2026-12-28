@@ -5,7 +5,7 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 ## Arquivos
 
 - `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`, `js/booking.js`: site público
-- `admin.html`, `css/admin.css`, `js/admin.js`: painel e recuperação de senha
+- `admin.html`, `css/admin.css`: painel. `js/admin.js` tem a base (telas, menu, avisos), e cada parte tem seu arquivo: `admin-requests.js`, `admin-dates.js` (datas e mensagem), `admin-gallery.js` e `admin-login.js` (entrada e recuperação de senha, sempre o último)
 - `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular
 - `js/config.js`: endereço do Supabase e funções usadas pelas duas páginas
 - `supabase/security.sql`: regras de acesso do banco, para rodar no SQL Editor
