@@ -76,7 +76,7 @@ test('only our own images are accepted', () => {
 
 test('every local file the pages ask for exists', () => {
   const wanted = [];
-  for (const page of ['index.html', 'admin.html']) {
+  for (const page of ['index.html', 'admin.html', 'privacy.html']) {
     for (const [, url] of read(page).matchAll(/\s(?:src|href|srcset)="([^"]+)"/g)) {
       if (!/^(https?:|mailto:|#|data:)/.test(url)) wanted.push([page, url.replace(/[?#].*$/, '')]);
     }
@@ -98,7 +98,7 @@ test('every gallery photo has its two smaller versions', () => {
 /* Every "?v=" in the pages and every version written in the scripts */
 function versions(readFile) {
   const found = [];
-  for (const page of ['index.html', 'admin.html']) {
+  for (const page of ['index.html', 'admin.html', 'privacy.html']) {
     for (const [, file, v] of readFile(page).matchAll(/"((?:js|css)\/[\w.-]+)(?:\?v=(\d+))?"/g)) found.push([`${page} > ${file}`, v]);
   }
   /* head.js is the one that works with any page */
@@ -163,4 +163,28 @@ test('database calls give up, and send the right request', async () => {
   await assert.rejects(run(async () => ({ ok: false, status: 500 }), setTimeout)('x'), /500/);
   const stuck = (url, { signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(new Error('gave up'))));
   await assert.rejects(run(stuck, fn => setTimeout(fn, 5))('x'), /gave up/);
+});
+
+test('analytics waits for consent', () => {
+  for (const file of fs.readdirSync(path.join(root, 'js')).filter(f => f !== 'consent.js')) {
+    assert.ok(!read(`js/${file}`).includes('googletagmanager'), `js/${file} loads analytics by itself`);
+  }
+  const start = (saved, leaving = false) => {
+    const asked = [], loaded = [], store = saved ? { 'cookie-choice': JSON.stringify(saved) } : {};
+    const node = () => ({ setAttribute() {}, addEventListener() {}, append() {} });
+    const context = {
+      leaving, location: { hostname: 'moreirart.com' }, localStorage: { getItem: k => store[k] ?? null },
+      document: { cookie: '', createElement: node, getElementById: node, head: { append: s => loaded.push(s.src) }, body: { prepend: b => asked.push(b) } }
+    };
+    context.window = context;
+    vm.runInNewContext(read('js/consent.js'), context);
+    return [asked.length, loaded.length];
+  };
+  const day = 24 * 60 * 60 * 1000, ago = days => Date.now() - days * day;
+  assert.deepEqual(start(null), [1, 0], 'first visit');
+  assert.deepEqual(start({ choice: 'reject', at: ago(1) }), [0, 0], 'rejected');
+  assert.deepEqual(start({ choice: 'accept', at: ago(1) }), [0, 1], 'accepted');
+  assert.deepEqual(start({ choice: 'accept', at: ago(200) }), [1, 0], 'accepted long ago');
+  assert.deepEqual(start({ choice: 'yes', at: ago(1) }), [1, 0], 'unknown value');
+  assert.deepEqual(start({ choice: 'accept', at: ago(1) }, true), [0, 0], 'password link');
 });
