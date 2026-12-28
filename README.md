@@ -1,0 +1,39 @@
+# moreirart.com
+
+Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de build nem dependências: o que está no repositório é o que vai ao ar.
+
+## Arquivos
+
+- `index.html`, `css/site.css`, `js/head.js`, `js/site.js`, `js/gallery.js`, `js/booking.js`: site público
+- `admin.html`, `css/admin.css`, `js/admin.js`: painel e recuperação de senha
+- `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular
+- `js/config.js`: endereço do Supabase e funções usadas pelas duas páginas
+- `supabase/security.sql`: regras de acesso do banco, para rodar no SQL Editor
+- `supabase/bookings.sql`: formulário de pedidos (tabela, limites e validação). Rodar depois do `security.sql`. Sem ele, o formulário não aparece no site e o WhatsApp continua funcionando
+- `tests/`: testes das funções e dos arquivos que as páginas pedem
+
+## Ver no computador
+
+```bash
+python3 -m http.server 4173
+```
+
+Abra http://localhost:4173. As datas, a galeria e os pedidos usam o Supabase real.
+
+## Publicar
+
+```bash
+npm test
+git add -A
+git commit -m "Descreva a mudança"
+git push origin main
+```
+
+Cada push na `main` atualiza https://moreirart.com em cerca de um minuto. Depois, confira no celular e no computador: galeria, datas, formulário, botão do WhatsApp e login em https://moreirart.com/admin.html. Se a mudança não aparecer, espere 10 minutos (cache do GitHub) e recarregue.
+
+## Cuidados
+
+- Nunca coloque a chave `service_role` nem o e-mail do admin no repositório, que é público.
+- As duas páginas têm uma Content-Security-Policy no `<head>`. Um serviço novo (fonte, script, imagem) só funciona depois de liberado ali.
+- Para trocar a versão do `supabase-js`, troque também o `integrity` no `admin.html`.
+- Uma foto nova em `assets/gallery/` pede versões WebP de mesmo nome em `w800/` e `w1600/`. Os testes avisam se faltar. Fotos enviadas pelo painel não precisam disso.
