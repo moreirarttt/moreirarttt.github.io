@@ -244,10 +244,10 @@ footer { color: var(--muted); padding: 24px var(--gutter); font-size: 14px; }
   .wall-count { min-width: 3.6em; }
   .thumbs { padding-top: 8px; }
   .viewer-bar button { padding: 0 10px; }
-  .bio { grid-template-columns: 104px minmax(0, 1fr); gap: 0 20px; }
-  .bio-text { display: contents; }
-  .bio-text h2 { grid-column: 2; align-self: end; font-size: min(1.6rem, 6vw); }
-  .bio-text p, .bio-text p:not(.statement) { grid-column: 1 / -1; }
+  .bio { display: block; }
+  .bio-photo { display: block; overflow: hidden; margin: 0 calc(var(--gutter) * -1) 28px; }
+  .bio-photo img { aspect-ratio: 4 / 3; max-height: 420px; object-position: 50% 38%; }
+  .bio-text { display: block; }
   .statement { font-size: 1.25rem; line-height: 1.5; font-stretch: 106%; }
   .bio-text p:not(.statement) { margin-top: 20px; }
   .bookings { grid-template-columns: minmax(0, 1fr); }

@@ -1,4 +1,4 @@
-window.checkVersion?.('10');
+window.checkVersion?.('11');
 
 /* Cookies: nothing from Google Analytics or the Meta Pixel is loaded or stored until the visitor accepts.
    Statistics (Google) and ads (Meta) are separate purposes, so statistics can be accepted alone.
