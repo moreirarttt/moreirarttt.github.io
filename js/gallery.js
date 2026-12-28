@@ -1,4 +1,4 @@
-window.checkVersion?.('2');
+window.checkVersion?.('3');
 
 /* Curved gallery wall: endless loop, drag with inertia, keyboard, slow drift, and a full-size viewer with zoom. */
 function initGallery(urls) {
@@ -68,8 +68,11 @@ function initGallery(urls) {
     }
   }
 
+  const drifting = () => playing && unfold === 1 && !hover && !wall.matches(':focus-visible');
+  const moving = () => dragging || target !== null || Math.abs(vel) > 0.0015 || (unfolding && unfold < 1) || drifting();
+
   function tick(t) {
-    const dt = Math.min(48, t - prevT || 16) / 16.67;
+    const dt = Math.min(48, Math.max(0, t - prevT)) / 16.67;
     prevT = t;
     if (unfolding && unfold < 1) unfold = Math.min(1, unfold + dt * 16.67 / 1500);
     if (!dragging) {
@@ -81,14 +84,15 @@ function initGallery(urls) {
         pos += vel * dt;
         vel *= Math.pow(0.94, dt);
         if (Math.abs(vel) <= 0.0015) { vel = 0; target = Math.round(pos); }
-      } else if (playing && unfold === 1 && !hover && !wall.matches(':focus-visible')) {
+      } else if (drifting()) {
         pos += 0.0022 * dt;
       }
     }
     draw();
-    frame = visible && !document.hidden && !viewer.open ? requestAnimationFrame(tick) : 0;
+    frame = moving() && visible && !document.hidden && !viewer.open ? requestAnimationFrame(tick) : 0;
   }
-  function wake() { if (!frame && visible && !document.hidden) { prevT = 0; frame = requestAnimationFrame(tick); } }
+  /* The loop stops by itself when nothing moves. Whatever starts a movement calls this. */
+  function wake() { if (!frame && visible && !document.hidden) { prevT = performance.now(); frame = requestAnimationFrame(tick); } }
 
   function go(dir) { vel = 0; target = Math.round(target ?? pos) + dir; wake(); }
   function setPlaying(on) { playing = on; $('wall-play').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('wall-play').classList.toggle('paused', !on); }
@@ -98,6 +102,7 @@ function initGallery(urls) {
     if (e.button) return;
     dragging = true; moved = 0; vel = 0; target = null;
     lastX = e.clientX; lastT = e.timeStamp;
+    wake();
   });
   window.addEventListener('pointermove', e => {
     if (!dragging) return;
@@ -116,8 +121,9 @@ function initGallery(urls) {
     vel = Math.max(-0.16, Math.min(0.16, vel));
     if (moved > 6) {
       if (Math.abs(vel) <= 0.0015) target = Math.round(pos);
-      if (typeof gtag === 'function') gtag('event', 'gallery_interaction', { event_category: 'engagement', event_label: 'gallery_view' });
+      track('gallery_interaction', 'engagement', 'gallery_view');
     }
+    wake();
   }
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
@@ -127,12 +133,14 @@ function initGallery(urls) {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
     e.preventDefault();
     target = null; vel = 0; pos += e.deltaX / step;
+    wake();
     clearTimeout(settle);
-    settle = setTimeout(() => { if (!dragging && target === null) target = Math.round(pos); }, 140);
+    settle = setTimeout(() => { if (!dragging && target === null) { target = Math.round(pos); wake(); } }, 140);
   }, { passive: false });
 
   wall.addEventListener('pointerenter', e => { hover = e.pointerType === 'mouse'; });
-  wall.addEventListener('pointerleave', () => { hover = false; });
+  wall.addEventListener('pointerleave', () => { hover = false; wake(); });
+  wall.addEventListener('blur', wake);
   wall.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }

@@ -10,7 +10,7 @@ function checkVersion(version) {
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('2');
+checkVersion('3');
 
 /* Shared by index.html and admin.html.
    The anon key is public by design: what protects the data is Row Level Security
