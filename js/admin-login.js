@@ -1,4 +1,4 @@
-window.checkVersion?.('14');
+window.checkVersion?.('15');
 
 /* Loaded last: once there is a session, it opens the panel that the other files draw. */
 

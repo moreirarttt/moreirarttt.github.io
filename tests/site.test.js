@@ -82,9 +82,11 @@ test('only our own images are accepted', () => {
 test('every local file the pages ask for exists', () => {
   const wanted = [];
   for (const page of ['index.html', 'book.html', 'thanks.html', 'admin.html', 'privacy.html', '404.html']) {
-    for (const [, url] of read(page).matchAll(/\s(?:src|href|srcset)="([^"]+)"/g)) {
+    for (const [, url] of read(page).matchAll(/\s(?:src|href)="([^"]+)"/g)) {
       if (!/^(https?:|mailto:|#|data:)/.test(url)) wanted.push([page, url.replace(/[?#].*$/, '')]);
     }
+    for (const [, list] of read(page).matchAll(/\ssrcset="([^"]+)"/g)) for (const one of list.split(',')) wanted.push([page, one.trim().split(/\s/)[0]]);
+    for (const [, file] of read(page).matchAll(/property="og:image" content="https:\/\/moreirart\.com\/([^"]+)"/g)) wanted.push([page, file]);
   }
   for (const icon of JSON.parse(read('admin.webmanifest')).icons) wanted.push(['admin.webmanifest', icon.src]);
   assert.ok(wanted.length > 15, 'the search found too few files');
@@ -98,10 +100,10 @@ test('the ad page has the same form as the site', () => {
   assert.equal(part('book.html', form), part('index.html', form), 'copy the form from index.html to book.html');
 });
 
-test('every gallery photo has its two smaller versions', () => {
+test('every gallery photo has its three smaller versions', () => {
   const photos = fs.readdirSync(path.join(root, 'assets/gallery')).filter(f => /\.(jpe?g|png|webp)$/i.test(f));
   assert.ok(photos.length > 0);
-  for (const photo of photos) for (const width of [800, 1600]) {
+  for (const photo of photos) for (const width of [160, 800, 1600]) {
     const small = site.sizedImage(`assets/gallery/${photo}`, width);
     assert.ok(fs.existsSync(path.join(root, small)), `missing ${small}`);
   }

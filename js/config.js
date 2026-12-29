@@ -13,7 +13,7 @@ function checkVersion(version) {
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('14');
+checkVersion('15');
 
 /* Shared by every page with scripts.
    The anon key is public by design: what protects the data is Row Level Security
@@ -91,7 +91,7 @@ function safeImageUrl(url) {
   return null;
 }
 
-/* Smaller version of a gallery image: 800 or 1600 px wide. */
+/* Smaller version of a gallery image: 160, 800 or 1600 px wide. */
 function sizedImage(url, width) {
   if (url.startsWith('assets/gallery/')) {
     return url.replace(/^assets\/gallery\/([\w-]+)\.\w+$/, `assets/gallery/w${width}/$1.webp`);

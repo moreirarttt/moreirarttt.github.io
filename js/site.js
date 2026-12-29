@@ -1,4 +1,4 @@
-window.checkVersion?.('14');
+window.checkVersion?.('15');
 
 const PLAIN_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you. Could you let me know how to move forward? Looking forward to it!";
 const FALLBACK_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => `assets/gallery/tattoo-${i}.jpg`);
@@ -10,6 +10,9 @@ function note(row, text) {
   row.replaceChildren(p);
 }
 
+/* The WhatsApp message and the styles, in one request */
+const siteSettings = askDatabase('settings?select=key,value&key=in.(whatsapp_message,styles)').then(rows => Object.fromEntries(rows.map(r => [r.key, r.value])));
+
 /* Open dates: this month and the next one */
 async function loadAvail() {
   const now = new Date();
@@ -17,27 +20,27 @@ async function loadAvail() {
   const months = [0, 1].map(offset => {
     const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
     const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
-    return { m: first.getMonth(), from: isoDate(first), to: isoDate(last) };
+    return { m: first.getMonth(), to: isoDate(last) };
   });
   const row0 = document.querySelector('#month-0 .month-days');
 
   try {
     /* A problem with the message must not hide the dates. */
-    const [res0, res1, settings] = await Promise.all([
-      ...months.map(r => askDatabase(`availability?select=date&date=gte.${r.from}&date=lte.${r.to}&order=date.asc`)),
-      askDatabase('settings?select=value&key=eq.whatsapp_message').catch(() => [])
+    const [dates, settings] = await Promise.all([
+      askDatabase(`availability?select=date&date=gte.${today}&date=lte.${months[1].to}&order=date.asc`),
+      siteSettings.catch(() => ({}))
     ]);
-    const tpl = (settings[0]?.value || DEFAULT_WA_MESSAGE).trim();
+    const tpl = (settings.whatsapp_message || DEFAULT_WA_MESSAGE).trim();
 
-    const open = [res0.filter(d => d.date >= today), res1];
-    fillBookingDays(open.flat());
+    const open = [dates.filter(d => d.date <= months[0].to), dates.filter(d => d.date > months[0].to)];
+    fillBookingDays(dates);
     open.forEach((dates, i) => {
       const block = document.getElementById(`month-${i}`);
       const row = block.querySelector('.month-days');
       const name = MONTHS[months[i].m];
       block.querySelector('.month-name').textContent = name;
       if (!dates.length) {
-        if (i === 0 && !res1.length) note(row, 'Nothing open right now.');
+        if (i === 0 && !open[1].length) note(row, 'Nothing open right now.');
         else block.hidden = true;
         return;
       }
@@ -69,7 +72,7 @@ async function loadAvail() {
 /* The styles chosen in the admin. Without an answer, the ones written in the page stay. */
 async function loadStyles() {
   try {
-    const styles = styleList((await askDatabase('settings?select=value&key=eq.styles'))[0]?.value);
+    const styles = styleList((await siteSettings).styles);
     if (!styles.length) return;
     const list = document.querySelector('.styles');
     list.classList.toggle('long', styles.join('').length > 28);

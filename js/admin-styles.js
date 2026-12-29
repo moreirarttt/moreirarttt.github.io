@@ -1,4 +1,4 @@
-window.checkVersion?.('14');
+window.checkVersion?.('15');
 
 /* ── STYLES ──────────────────────────────── */
 const styleInputs = [$('style-1'), $('style-2'), $('style-3')];

@@ -45,4 +45,4 @@ Cada push na `main` atualiza https://moreirart.com em cerca de um minuto. Depois
 - Nunca coloque a chave `service_role` nem o e-mail do admin no repositório, que é público.
 - As duas páginas têm uma Content-Security-Policy no `<head>`. Um serviço novo (fonte, script, imagem) só funciona depois de liberado ali.
 - Para trocar a versão do `supabase-js`, troque também o `integrity` no `admin.html`.
-- Uma foto nova em `assets/gallery/` pede versões WebP de mesmo nome em `w800/` e `w1600/`. Os testes avisam se faltar. Fotos enviadas pelo painel não precisam disso.
+- Uma foto nova em `assets/gallery/` pede versões WebP de mesmo nome em `w160/`, `w800/` e `w1600/`. Os testes avisam se faltar. Fotos enviadas pelo painel não precisam disso.

@@ -1,4 +1,4 @@
-window.checkVersion?.('14');
+window.checkVersion?.('15');
 
 /* Curved gallery wall: endless loop, drag with inertia, keyboard, slow drift, and a full-size viewer with zoom. */
 function initGallery(urls) {
@@ -31,7 +31,7 @@ function initGallery(urls) {
 
   let pos = 0, vel = 0, target = null;      /* position in cards */
   let dragging = false, moved = 0, lastX = 0, lastT = 0;
-  let playing = !reduced.matches, hover = false, visible = false;
+  let playing = !reduced.matches, hover = false, visible = false, near = false;
   let unfold = document.documentElement.classList.contains('motion') ? 0 : 1, unfolding = false;
   let settle = 0, step = 1, frame = 0, prevT = 0, shown = -1;
 
@@ -45,7 +45,7 @@ function initGallery(urls) {
       const d = mod(k - pos + half, total) - half;
       const a = Math.abs(d);
       if (a > 4.2) { card.style.visibility = 'hidden'; continue; }
-      if (!cards[k].loaded) {
+      if (near && !cards[k].loaded) {
         cards[k].loaded = true;
         img.addEventListener('load', () => img.classList.add('ready'), { once: true });
         setImage(img, urls[k % n], 800);
@@ -148,7 +148,7 @@ function initGallery(urls) {
   });
   wall.addEventListener('click', e => {
     const k = cards.findIndex(c => c.card === e.target.closest('.card'));
-    if (k >= 0 && moved <= 6) openViewer(k);
+    if (k >= 0 && (moved <= 6 || !e.detail)) openViewer(k);   /* detail 0: a screen reader, not the end of a drag */
   });
   $('wall-prev').addEventListener('click', () => go(-1));
   $('wall-next').addEventListener('click', () => go(1));
@@ -161,6 +161,9 @@ function initGallery(urls) {
   $('wall-play').addEventListener('click', () => { setPlaying(!playing); wake(); });
   setPlaying(playing);
 
+  /* The photos are only downloaded when the visitor gets close to the wall. */
+  const approach = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near = true; approach.disconnect(); draw(); } }, { rootMargin: '400px' });
+  approach.observe(wall);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); }, { rootMargin: '200px' }).observe(wall);
   const opener = new IntersectionObserver(([e]) => { if (e.isIntersecting) { unfolding = true; opener.disconnect(); wake(); } }, { threshold: 0.35 });
   opener.observe(wall);
@@ -210,7 +213,7 @@ function initGallery(urls) {
     big.style.translate = '';
     if (from && !reduced.matches) big.animate([{ translate: `${from * 56}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     thumbs.forEach(({ b, img }, k) => {
-      if (!img.src) setImage(img, urls[k], 800);
+      if (!img.src) setImage(img, urls[k], 160);
       if (k === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });
     const strip = $('viewer-thumbs'), b = thumbs[at].b;
@@ -221,6 +224,7 @@ function initGallery(urls) {
     setImage(big, urls[i], 800);
     large.onload = () => { if (at === i) { big.onerror = null; big.src = large.src; } };
     large.src = sizedImage(urls[i], 1600);
+    for (const side of [i - 1, i + 1]) setImage(new Image(), urls[mod(side, n)], 800);   /* ready for the next tap */
     $('viewer-count').textContent = `${at + 1} of ${n}`;
     paint();
   }
