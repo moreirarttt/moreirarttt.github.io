@@ -31,9 +31,10 @@ alter table public.availability   enable row level security;
 alter table public.gallery_images enable row level security;
 alter table public.settings       enable row level security;
 
--- The admin edits this row, so it must exist.
+-- The admin edits these rows, so they must exist.
 insert into public.settings (key, value)
-values ('whatsapp_message', 'Hi Thiago! I''d love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!')
+values ('whatsapp_message', 'Hi Thiago! I''d love to book a tattoo session with you on {DATE}. Could you let me know how to move forward? Looking forward to it!'),
+  ('styles', E'Paletting\nAbstract\nFigurative')
 on conflict (key) do nothing;
 
 commit;

@@ -16,7 +16,7 @@ function functionFrom(file, name) {
   assert.ok(found, `${name} is not in ${file}`);
   return found[0];
 }
-const names = ['isoDate', 'ordinal', 'bookingText', 'safeImageUrl', 'sizedImage', 'cleanContact', 'buildWhatsAppUrl'];
+const names = ['isoDate', 'ordinal', 'bookingText', 'safeImageUrl', 'sizedImage', 'cleanContact', 'buildWhatsAppUrl', 'styleList'];
 const site = vm.runInNewContext([
   read('js/config.js'),
   functionFrom('js/booking.js', 'cleanContact'),
@@ -37,6 +37,11 @@ test('ordinals', () => {
 test('booking message always carries the date', () => {
   assert.equal(site.bookingText('Book {DATE}, yes {DATE}', 'May 1st'), 'Book May 1st, yes May 1st');
   assert.equal(site.bookingText('Hello', 'May 1st'), 'Hello (May 1st)');
+});
+
+test('styles are one per line, three at most', () => {
+  assert.equal(site.styleList(' Paletting \n\nNegative Light\r\nAbstract\nExtra').join('|'), 'Paletting|Negative Light|Abstract');
+  for (const empty of [null, undefined, '', ' \n ']) assert.equal(site.styleList(empty).length, 0);
 });
 
 test('WhatsApp link keeps the text intact', () => {

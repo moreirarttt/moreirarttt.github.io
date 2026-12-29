@@ -1,4 +1,4 @@
-window.checkVersion?.('13');
+window.checkVersion?.('14');
 
 /* GitHub Pages cannot send frame-ancestors, so refuse to run inside a frame. */
 if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('Framing is not allowed'); }
@@ -73,11 +73,13 @@ async function init() {
   if (!datesReady) $('open-title').textContent = 'The dates did not load. Refresh the page.';
   await run(null, loadMessage);
   if ($('msg-textarea').disabled) $('preview-note').textContent = 'The message did not load. Refresh the page.';
+  await run(null, loadStyles);
+  if ($('style-1').disabled) $('styles-hint').textContent = 'The styles did not load. Refresh the page.';
 }
 
 /* ── MENU ────────────────────────────────── */
 /* The address keeps the section, so refresh and the phone's back button work. */
-const TABS = ['requests', 'dates', 'gallery', 'message', 'account'];
+const TABS = ['requests', 'dates', 'gallery', 'styles', 'message', 'account'];
 function showTab() {
   const name = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'requests';
   TABS.forEach(t => {

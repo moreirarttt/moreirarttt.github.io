@@ -45,7 +45,7 @@ h2 { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .hero-photo img { width: auto; height: clamp(420px, 66svh, 620px); max-width: none; filter: grayscale(1) contrast(1.05); }
 .hero-role { grid-area: 1 / 1; align-self: end; padding-bottom: 2svh; }
 .hero-role p { max-width: 17em; line-height: 1.4; color: var(--muted); text-wrap: balance; }
-.styles { list-style: none; margin: 16px 0 0; padding: 0; font: 400 1.375rem/1.4 var(--display); font-stretch: 120%; white-space: nowrap; max-width: 250px; }
+.styles { list-style: none; margin: 16px 0 0; padding: 0; font: 400 1.375rem/1.4 var(--display); font-stretch: 120%; overflow-wrap: anywhere; max-width: 250px; }
 .styles li { padding: 9px 0; border-top: 1px solid var(--rule); }
 .styles li:last-child { border-bottom: 1px solid var(--rule); }
 
@@ -233,8 +233,10 @@ footer { color: var(--muted); padding: 24px var(--gutter); font-size: 14px; }
   .hero-photo img { height: var(--h); }
   .hero-role { grid-area: 2 / 1; padding: 18px 0 0; text-align: center; }
   .hero-role p { max-width: none; font-size: 14px; }
-  .styles { display: flex; justify-content: space-between; max-width: none; margin-top: 12px; padding: 12px 0; border: solid var(--ink); border-width: 1px 0; font-size: min(1.06rem, 4.4vw); }
+  .styles { display: flex; justify-content: space-between; white-space: nowrap; max-width: none; margin-top: 12px; padding: 12px 0; border: solid var(--ink); border-width: 1px 0; font-size: min(1.06rem, 4.4vw); }
   .styles li, .styles li:last-child { padding: 0; border: 0; }
+  /* Names too long for one row go to a second one, centered. */
+  .styles.long { flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
   .dates { grid-area: 3 / 1; justify-self: stretch; width: auto; padding: 22px 0 0; text-align: center; }
   .dates-hint { margin-bottom: 10px; color: var(--ink); font-weight: 600; }
   .months { display: flex; gap: 20px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }

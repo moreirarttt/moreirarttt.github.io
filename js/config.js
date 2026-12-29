@@ -13,7 +13,7 @@ function checkVersion(version) {
   location.reload();
   throw new Error('Old page in cache: loading it again');
 }
-checkVersion('13');
+checkVersion('14');
 
 /* Shared by every page with scripts.
    The anon key is public by design: what protects the data is Row Level Security
@@ -41,6 +41,9 @@ async function fetchJson(url, options) {
     return { ok: r.ok, status: r.status, data: r.ok && r.status !== 204 ? await r.json() : [] };
   } finally { clearTimeout(timer); }
 }
+
+/* The styles in the opening of the site: one per line in the database, three at most. */
+const styleList = value => String(value || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
 
 /* What a visitor may ask the database: a read, or a POST when there is a body. */
 async function askDatabase(path, body) {

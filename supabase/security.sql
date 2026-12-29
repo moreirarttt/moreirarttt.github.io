@@ -65,8 +65,8 @@ grant insert, update, delete on public.availability, public.settings, public.gal
 -- 4. Policies.
 create policy "public reads dates" on public.availability
   for select to anon, authenticated using (true);
-create policy "public reads booking message" on public.settings
-  for select to anon, authenticated using (key = 'whatsapp_message');
+create policy "public reads site texts" on public.settings
+  for select to anon, authenticated using (key in ('whatsapp_message', 'styles'));
 create policy "public reads visible images" on public.gallery_images
   for select to anon, authenticated using (active);
 

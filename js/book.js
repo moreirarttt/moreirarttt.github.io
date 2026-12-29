@@ -1,4 +1,4 @@
-window.checkVersion?.('13');
+window.checkVersion?.('14');
 
 /* Page for ads (book.html): only the form, with this month's and next month's open dates.
    If they do not load, the form simply skips the date step. */

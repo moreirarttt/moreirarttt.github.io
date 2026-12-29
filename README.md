@@ -9,7 +9,7 @@ Site estático no GitHub Pages (branch `main`, pasta raiz). Não há etapa de bu
 - `privacy.html`, `js/consent.js`: aviso de privacidade e pergunta sobre cookies. O Analytics e o Pixel da Meta só carregam depois do aceite, e o "Lead" é contado na página de confirmação. Um serviço novo que receba dados do visitante precisa entrar no aviso
 - `thanks.html`, `js/thanks.js`: confirmação depois de enviar, para os dois formulários. O pedido fica só na aba (`sessionStorage`), nunca no endereço
 - `404.html`: aparece quando o endereço não existe
-- `admin.html`, `css/admin.css`: painel. `js/admin.js` tem a base (telas, menu, avisos), e cada parte tem seu arquivo: `admin-requests.js`, `admin-dates.js` (datas e mensagem), `admin-gallery.js` e `admin-login.js` (entrada e recuperação de senha, sempre o último)
+- `admin.html`, `css/admin.css`: painel. `js/admin.js` tem a base (telas, menu, avisos), e cada parte tem seu arquivo: `admin-requests.js`, `admin-dates.js` (datas e mensagem), `admin-gallery.js`, `admin-styles.js` (estilos da abertura do site) e `admin-login.js` (entrada e recuperação de senha, sempre o último)
 - `admin.webmanifest`, `assets/admin-icon.png`: nome e ícone do painel na tela inicial do celular
 - `js/config.js`: endereço do Supabase e funções usadas pelas duas páginas
 - `supabase/tables.sql`: as três tabelas originais, só para recriar o banco do zero

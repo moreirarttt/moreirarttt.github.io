@@ -23,7 +23,7 @@ h2 { font-size: 1.2rem; font-weight: 650; }
 .square:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
 .pair { display: flex; gap: 6px; }
 .hint { color: var(--muted); max-width: 60ch; }
-input[type=email], input[type=password], textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); }
+input[type=email], input[type=password], input[type=text], textarea { width: 100%; padding: 11px 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--paper); }
 
 /* Sign in and password */
 .auth { min-height: 100svh; padding: 32px 20px; display: grid; align-content: center; justify-content: center; grid-template-columns: minmax(0, 340px); gap: 32px; }
@@ -43,7 +43,7 @@ input[type=email], input[type=password], textarea { width: 100%; padding: 11px 1
 
 /* App: menu at the bottom on phones, on the left from 900px */
 svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-.menu { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--rule); }
+.menu { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--rule); }
 .menu-name, .menu-site { display: none !important; }
 .menu a { position: relative; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 13px; font-weight: 600; text-decoration: none; }
 .menu a[aria-current] { color: var(--paper); background: var(--ink); }
@@ -129,6 +129,11 @@ progress { width: 100%; height: 6px; accent-color: var(--ink); }
 textarea { display: block; resize: vertical; margin: 16px 0 12px; line-height: 1.5; }
 .msg-actions { display: flex; justify-content: space-between; gap: 8px; }
 .bubble { margin-top: 12px; padding: 14px 16px; border-radius: 4px 18px 18px 18px; background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Styles */
+#styles-form { max-width: 420px; }
+#styles-form label { display: block; margin: 16px 0 6px; font-weight: 600; }
+#styles-form .btn { margin-top: 20px; }
 
 /* Lists of actions */
 .rows { display: flex; flex-direction: column; margin-top: 20px; }

@@ -1,4 +1,4 @@
-window.checkVersion?.('13');
+window.checkVersion?.('14');
 
 const PLAIN_WA_MESSAGE = "Hi Thiago! I'd love to book a tattoo session with you. Could you let me know how to move forward? Looking forward to it!";
 const FALLBACK_IMGS = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map(i => `assets/gallery/tattoo-${i}.jpg`);
@@ -66,6 +66,21 @@ async function loadAvail() {
   }
 }
 
+/* The styles chosen in the admin. Without an answer, the ones written in the page stay. */
+async function loadStyles() {
+  try {
+    const styles = styleList((await askDatabase('settings?select=value&key=eq.styles'))[0]?.value);
+    if (!styles.length) return;
+    const list = document.querySelector('.styles');
+    list.classList.toggle('long', styles.join('').length > 28);
+    list.replaceChildren(...styles.map(name => {
+      const li = document.createElement('li');
+      li.textContent = name;
+      return li;
+    }));
+  } catch { /* the page already shows some */ }
+}
+
 async function loadGallery() {
   let urls = [];
   try {
@@ -76,6 +91,7 @@ async function loadGallery() {
 }
 
 document.querySelectorAll('.wa-plain').forEach(a => { a.href = buildWhatsAppUrl(WA_NUMBER, PLAIN_WA_MESSAGE); });
+loadStyles();
 loadAvail();
 loadGallery();
 
